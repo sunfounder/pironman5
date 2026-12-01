@@ -56,9 +56,14 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y wget unzip kmod
 # ---------------------------------------------------------------
 # 1) Prebuilt module for this exact kernel (no headers needed)
 # ---------------------------------------------------------------
+# GitHub asset URLs require '+' in kernel versions to be percent-encoded
+urlencode_plus() {
+    printf '%s' "$1" | sed 's/+/%2B/g'
+}
+
 install_prebuilt() {
-    local ko_url="${RELEASE_BASE}/pipower5-${KERNEL_VERSION}-arm64.ko"
-    local dtbo_url="${RELEASE_BASE}/sunfounder-pipower5-${KERNEL_VERSION}-arm64.dtbo"
+    local ko_url="${RELEASE_BASE}/$(urlencode_plus "pipower5-${KERNEL_VERSION}-arm64.ko")"
+    local dtbo_url="${RELEASE_BASE}/$(urlencode_plus "sunfounder-pipower5-${KERNEL_VERSION}-arm64.dtbo")"
 
     echo "Looking for prebuilt driver: $ko_url"
     if ! wget -q "$ko_url" -O /tmp/pipower5.ko; then
