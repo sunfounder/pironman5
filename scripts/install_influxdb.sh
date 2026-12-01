@@ -103,7 +103,9 @@ fi
 # when the InfluxData key was rotated and apt started refusing the repository.
 influxdb_ok=false
 if [ "$influx_repo_ready" = true ] && apt-get update; then
-    if DEBIAN_FRONTEND=noninteractive apt-get install -y influxdb; then
+    if DEBIAN_FRONTEND=noninteractive apt-get install -y \
+        -o Dpkg::Options::=--force-confdef \
+        -o Dpkg::Options::=--force-confold influxdb; then
         influxdb_ok=true
     fi
 fi
@@ -115,7 +117,9 @@ if [ "$influxdb_ok" = false ]; then
         echo "Removed ${INFLUX_LIST} so that apt keeps working; falling back to the distribution package." >&2
     fi
     apt-get update || true
-    if DEBIAN_FRONTEND=noninteractive apt-get install -y influxdb; then
+    if DEBIAN_FRONTEND=noninteractive apt-get install -y \
+        -o Dpkg::Options::=--force-confdef \
+        -o Dpkg::Options::=--force-confold influxdb; then
         influxdb_ok=true
         echo "Installed InfluxDB from the distribution repositories."
     fi
