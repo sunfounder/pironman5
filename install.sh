@@ -102,7 +102,7 @@ if [ -n "$ARG_VARIANT" ]; then
         base|mini|max|pro-max|pro_max|ups|pipower5)
             # Normalize pro-max to pro_max for internal key
             [ "$ARG_VARIANT" = "pro-max" ] && ARG_VARIANT="pro_max" ;;
-        *) echo "Invalid variant: $ARG_VARIANT. Valid: base, mini, max, pro-max, ups, pipower5"; exit 1 ;;
+        *) echo "Invalid variant: $ARG_VARIANT. Valid: base, mini, max, pro-max, ups"; exit 1 ;;
     esac
 fi
 
@@ -125,6 +125,11 @@ PRODUCTS=(
     "Pironman 5 Pro Max|pro_max|v1"
     "Pironman 5 Mini|mini|v1"
     "Pironman 5 UPS|ups|v1"
+)
+
+# Installed by the PiPower 5 installer (--variant pipower5); not shown in the menu
+# so a Pironman 5 buyer is never offered a product they did not buy.
+HIDDEN_PRODUCTS=(
     "PiPower 5|pipower5|v1"
 )
 
@@ -145,7 +150,7 @@ PM5_OVERLAYS[pro_max]="sunfounder-pironman5promax.dtbo"
 # ============================================================
 if [ -n "$ARG_VARIANT" ]; then
     # --variant mode: skip interactive menu
-    for prod in "${PRODUCTS[@]}"; do
+    for prod in "${PRODUCTS[@]}" "${HIDDEN_PRODUCTS[@]}"; do
         IFS='|' read -r p_name p_variant p_branch <<< "$prod"
         if [ "$p_variant" = "$ARG_VARIANT" ]; then
             product_name="$p_name"
