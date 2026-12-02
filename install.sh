@@ -406,7 +406,7 @@ if [ "$_PLUGIN_ONLY" = true ]; then
 
         TITLE "Setup PiPower5 groups"
         RUN "getent group pipower5 > /dev/null 2>&1 || groupadd -r pipower5" "Create pipower5 group"
-        RUN "usermod -aG i2c ${APP_USER} 2>/dev/null; usermod -aG pipower5 ${APP_USER} 2>/dev/null; true" "Add ${APP_NAME} to i2c+pipower5"
+        RUN "usermod -aG i2c,gpio ${APP_USER} 2>/dev/null; usermod -aG pipower5 ${APP_USER} 2>/dev/null; true" "Add ${APP_NAME} to i2c+gpio+pipower5"
 
         TITLE "Copy udev rules"
     RUN "cp ${PIPOWER5_SRC}/rules/99-pipower5.rules /etc/udev/rules.d/" "Copy udev rules"
