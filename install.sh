@@ -410,7 +410,7 @@ if [ "$_PLUGIN_ONLY" = true ]; then
 
         TITLE "Copy udev rules"
     RUN "cp ${PIPOWER5_SRC}/rules/99-pipower5.rules /etc/udev/rules.d/" "Copy udev rules"
-    RUN "udevadm control --reload-rules" "Reload udev"
+    RUN "udevadm control --reload-rules; udevadm trigger --subsystem-match=pipower5" "Reload udev and apply permissions"
 
     TITLE "Copy device tree overlay"
         OVERLAY_SEARCH_PATHS="/boot/firmware/current/overlays /boot/firmware/overlays /boot/overlays"
@@ -567,7 +567,7 @@ if [ "$INSTALL_PIPOWER5" = true ]; then
     if [ "$IS_CONTAINER" = false ]; then
         TITLE "Setup PiPower5 udev rules"
         RUN "cp ${PIPOWER5_SRC}/rules/99-pipower5.rules /etc/udev/rules.d/" "Copy udev rules"
-        RUN "udevadm control --reload-rules" "Reload udev"
+        RUN "udevadm control --reload-rules; udevadm trigger --subsystem-match=pipower5" "Reload udev and apply permissions"
     fi
 
     TITLE "Copy PiPower5 email templates"
