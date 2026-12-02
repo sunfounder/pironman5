@@ -26,13 +26,15 @@ import time
 import urllib.parse
 import urllib.request
 
+from ._constants import APP_HOME, CONFIG_PATH as DEFAULT_CONFIG_PATH
+
 INFLUX_HTTP = "http://127.0.0.1:8086"
 DEFAULT_SOURCE_DB = "pironman5"
 DEFAULT_MEASUREMENT = "history"
 DEFAULT_RETENTION_DAYS = 30
 DEFAULT_RP = "default_policy"
-CONFIG_PATH = "/opt/pironman5/config.json"
-MARKER_PATH = "/opt/pironman5/.history_migrated"
+CONFIG_PATH = DEFAULT_CONFIG_PATH
+MARKER_PATH = os.path.join(APP_HOME, ".history_migrated")
 
 NS = 1_000_000_000
 

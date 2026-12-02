@@ -11,6 +11,8 @@ from ._launch_browser import run as launch_browser
 from .variants import NAME, PERIPHERALS
 from .pironman5 import Pironman5
 from .version import __version__
+from ._constants import (APP_NAME, APP_HOME, LOG_DIR, SERVICE_NAME, APP_USER,
+                         VENV_DIR, CONFIG_PATH as DEFAULT_CONFIG_PATH)
 from .utils import is_included, constrain, build_effective_config
 from .doctor import run_doctor
 from .history_migrate import run_migrate_history
@@ -38,8 +40,8 @@ def main():
     FALSE_LIST = ['false', 'False', 'FALSE', '0', 'off', 'Off', 'OFF']
 
     __package_name__ = __name__.split('.')[0]
-    CONFIG_PATH = "/opt/pironman5/config.json"
-    PIP_PATH = "/opt/pironman5/venv/bin/pip"
+    CONFIG_PATH = DEFAULT_CONFIG_PATH
+    PIP_PATH = os.path.join(VENV_DIR, "bin", "pip")
     DEBUG_LEVELS = ['DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL',\
         'debug', 'info', 'warning', 'error', 'critical']
 
@@ -47,7 +49,7 @@ def main():
     debug_level = 'INFO'
     new_sys_config = {}
 
-    parser = argparse.ArgumentParser(prog='pironman5',
+    parser = argparse.ArgumentParser(prog=APP_NAME,
                                     description=f'{NAME} command line interface')
     
     subparsers = parser.add_subparsers(dest="subcommand", title="Subcommands")
@@ -109,15 +111,15 @@ def main():
             "pipower5",
             add_help=False  # 禁用子命令的-h处理，确保透传
         )
-    start_parser = subparsers.add_parser("start", help="Start Pironman5")
-    stop_parser = subparsers.add_parser("stop", help="Stop Pironman5")
+    start_parser = subparsers.add_parser("start", help=f"Start {NAME}")
+    stop_parser = subparsers.add_parser("stop", help=f"Stop {NAME}")
     launch_browser_parser = subparsers.add_parser("launch-browser", help="Launch browser")
     launch_browser_parser.add_argument("-a", "--auto-start", nargs='?', default='', help="Auto start browser on boot")
-    update_parser = subparsers.add_parser("update", help="Update Pironman5 to latest version")
+    update_parser = subparsers.add_parser("update", help=f"Update {NAME} to latest version")
     update_parser.add_argument("--variant", nargs='?', default='', help="Override variant (base/mini/max/pro-max/ups/nas)")
     update_parser.add_argument("--pipower5", action="store_true", help="Include PiPower5 support")
     update_parser.add_argument("--cn", action="store_true", help="Use the Gitee mirror (faster in mainland China)")
-    uninstall_parser = subparsers.add_parser("uninstall", help="Uninstall Pironman5 completely")
+    uninstall_parser = subparsers.add_parser("uninstall", help=f"Uninstall {NAME} completely")
     uninstall_parser.add_argument("--yes", "-y", action="store_true", help="Skip confirmation prompts")
     variant_parser = subparsers.add_parser("variant", help="Show or switch product variant")
     variant_parser.add_argument("variant_name", nargs="?", default=None, help="Variant name to switch to (base/mini/max/pro-max/nas)")
@@ -157,7 +159,16 @@ def main():
     # show version
     # ----------------------------------------
     if args.version:
-        print(__version__)
+        # A standalone PiPower 5 install reports the PiPower 5 package version
+        # (the pironman5 package underneath is only the host application).
+        if APP_NAME == 'pipower5':
+            try:
+                from importlib.metadata import version as _dist_version
+                print(_dist_version('pipower5'))
+            except Exception:
+                print(__version__)
+        else:
+            print(__version__)
         quit()
 
     # get or set config path
@@ -240,7 +251,7 @@ def main():
                 break
             else:
                 print("Invalid input, please enter y or n")
-        print("Dashboard removed, restart pironman5 to apply changes: sudo systemctl restart pironman5.service")
+        print(f"Dashboard removed, restart {APP_NAME} to apply changes: sudo systemctl restart {SERVICE_NAME}")
         quit()
 
     # swtich history
@@ -649,21 +660,21 @@ def main():
         variant = args.variant if args.variant else ''
         if not variant:
             try:
-                with open('/opt/pironman5/.variant', 'r') as f:
+                with open(os.path.join(APP_HOME, '.variant'), 'r') as f:
                     variant = f.read().strip()
             except FileNotFoundError:
-                print("Error: Cannot detect variant. /opt/pironman5/.variant not found.")
-                print("Specify variant manually: pironman5 update --variant base")
+                print(f"Error: Cannot detect variant. {os.path.join(APP_HOME, '.variant')} not found.")
+                print(f"Specify variant manually: {APP_NAME} update --variant base")
                 sys.exit(1)
 
         if not variant:
-            print("Error: Empty variant. Specify manually: pironman5 update --variant base")
+            print(f"Error: Empty variant. Specify manually: {APP_NAME} update --variant base")
             sys.exit(1)
 
         use_pipower5 = args.pipower5
         if not use_pipower5:
             try:
-                with open('/opt/pironman5/.custom_module', 'r') as f:
+                with open(os.path.join(APP_HOME, '.custom_module'), 'r') as f:
                     if 'pipower5' in f.read():
                         use_pipower5 = True
             except FileNotFoundError:
@@ -691,7 +702,7 @@ def main():
             print(f"Update failed with exit code {ret}", file=sys.stderr)
             sys.exit(1)
         print("Update complete. Restarting service...")
-        os.system('sudo systemctl restart pironman5.service')
+        os.system(f"sudo systemctl restart {SERVICE_NAME}")
         quit()
 
     # uninstall
@@ -699,7 +710,7 @@ def main():
     if args.subcommand == 'uninstall':
         if os.geteuid() != 0:
             print("Requesting root privileges...")
-            os.execvp('sudo', ['sudo', 'pironman5'] + sys.argv[1:])
+            os.execvp('sudo', ['sudo', APP_NAME] + sys.argv[1:])
             sys.exit(0)
 
         def _confirm(prompt):
@@ -717,40 +728,40 @@ def main():
             quit()
 
         print("Stopping service...")
-        os.system('systemctl stop pironman5.service')
-        os.system('systemctl disable pironman5.service')
-        service_file = '/etc/systemd/system/pironman5.service'
+        os.system(f"systemctl stop {SERVICE_NAME}")
+        os.system(f"systemctl disable {SERVICE_NAME}")
+        service_file = f"/etc/systemd/system/{SERVICE_NAME}"
         if os.path.exists(service_file):
             os.remove(service_file)
             os.system('systemctl daemon-reload')
 
         print("Removing symlinks...")
-        symlink_path = '/usr/local/bin/pironman5'
+        symlink_path = f"/usr/local/bin/{APP_NAME}"
         if os.path.exists(symlink_path):
             os.remove(symlink_path)
 
         print("Removing user and group...")
-        os.system('userdel pironman5 2>/dev/null')
-        os.system('groupdel pironman5 2>/dev/null')
+        os.system(f"userdel {APP_USER} 2>/dev/null")
+        os.system(f"groupdel {APP_USER} 2>/dev/null")
 
         print("Removing directories...")
-        os.system('rm -rf /opt/pironman5/')
-        os.system('rm -rf /var/log/pironman5/')
+        os.system(f"rm -rf {APP_HOME}/")
+        os.system(f"rm -rf {LOG_DIR}/")
         sudo_user = os.environ.get('SUDO_USER', '')
         if sudo_user:
-            os.system(f'rm -rf /home/{sudo_user}/pironman5')
+            os.system(f"rm -rf /home/{sudo_user}/{APP_NAME}")
 
         # Check if pipower5 is installed
         pipower5_installed = False
         if os.path.exists('/sys/module/pipower5') or os.path.exists('/sys/class/pipower5'):
             pipower5_installed = True
-        elif os.path.exists('/opt/pironman5/venv/bin/pipower5'):
+        elif os.path.exists(os.path.join(VENV_DIR, "bin", "pipower5")):
             pipower5_installed = True
 
         if pipower5_installed:
             if _confirm("PiPower5 UPS module detected. Uninstall it as well?"):
                 print("Uninstalling PiPower5...")
-                pipower5_bin = '/opt/pironman5/venv/bin/pipower5'
+                pipower5_bin = os.path.join(VENV_DIR, "bin", "pipower5")
                 if os.path.exists(pipower5_bin):
                     os.system(f'{pipower5_bin} uninstall')
                 else:
@@ -760,8 +771,8 @@ def main():
                 os.system('groupdel pipower5 2>/dev/null')
                 print("  PiPower5 uninstalled.")
 
-        if _confirm("Remove InfluxDB data (pironman5 database)?"):
-            os.system('influx -execute "DROP DATABASE pironman5" 2>/dev/null')
+        if _confirm(f"Remove InfluxDB data ({APP_NAME} database)?"):
+            os.system(f'influx -execute "DROP DATABASE {APP_NAME}" 2>/dev/null')
 
         print("Pironman 5 has been uninstalled.")
         quit()
@@ -778,7 +789,7 @@ def main():
             "nas": "Pironman 5 NAS",
             "ups": "Pironman 5 UPS",
         }
-        variant_path = "/opt/pironman5/.variant"
+        variant_path = os.path.join(APP_HOME, ".variant")
         current = None
         if os.path.exists(variant_path):
             with open(variant_path, "r") as f:
@@ -795,7 +806,7 @@ def main():
             label = VARIANT_LABELS.get(current, "Unknown") if current else "Unknown"
             print(f"Current variant: {current} ({label})" if current else "Current variant: not set (default: base)")
             if not args.current:
-                print(f"Switch variant: pironman5 variant <name>")
+                print(f"Switch variant: {APP_NAME} variant <name>")
                 print(f"Available: {', '.join(VARIANT_CHOICES)}")
             quit()
 
@@ -812,13 +823,13 @@ def main():
             except Exception:
                 pass
             print(f"Switched to {args.variant_name} ({VARIANT_LABELS.get(args.variant_name, '')})")
-            print("Restart pironman5 to apply: sudo systemctl restart pironman5.service")
+            print(f"Restart {APP_NAME} to apply: sudo systemctl restart {SERVICE_NAME}")
             quit()
 
     # plugin
     # ----------------------------------------
     if args.subcommand == 'plugin':
-        CUSTOM_PATH = "/opt/pironman5/.custom_module"
+        CUSTOM_PATH = os.path.join(APP_HOME, ".custom_module")
         PLUGIN_SCRIPTS = {
             "pipower5": {
                 "label": "PiPower 5 UPS",
@@ -869,8 +880,8 @@ def main():
             if ret != 0:
                 print(f"Plugin install failed with exit code {ret}", file=sys.stderr)
                 sys.exit(1)
-            print(f"Plugin '{plugin_name}' installed. Restart pironman5 to apply:")
-            print("  sudo systemctl restart pironman5.service")
+            print(f"Plugin '{plugin_name}' installed. Restart {APP_NAME} to apply:")
+            print(f"  sudo systemctl restart {SERVICE_NAME}")
             quit()
 
         if args.plugin_action == "remove":
@@ -881,9 +892,9 @@ def main():
             installed.remove(plugin_name)
             _write_plugins(installed)
             # Also uninstall the python package
-            os.system(f"/opt/pironman5/venv/bin/pip uninstall -y {plugin_name} 2>/dev/null")
-            print(f"Plugin '{plugin_name}' removed. Restart pironman5 to apply:")
-            print("  sudo systemctl restart pironman5.service")
+            os.system(f"{os.path.join(VENV_DIR, 'bin', 'pip')} uninstall -y {plugin_name} 2>/dev/null")
+            print(f"Plugin '{plugin_name}' removed. Restart {APP_NAME} to apply:")
+            print(f"  sudo systemctl restart {SERVICE_NAME}")
             quit()
 
     # doctor
@@ -891,7 +902,7 @@ def main():
     if args.subcommand == 'doctor':
         if args.fix and os.geteuid() != 0:
             print("Requesting root privileges to apply the fixes...")
-            os.execvp('sudo', ['sudo', 'pironman5'] + sys.argv[1:])
+            os.execvp('sudo', ['sudo', APP_NAME] + sys.argv[1:])
             sys.exit(0)
         sys.exit(run_doctor(fix=args.fix, as_json=args.json))
 
@@ -921,19 +932,19 @@ def main():
         pironman5 = Pironman5(config_path=config_path)
         pironman5.start()
     elif args.subcommand == 'stop':
-        os.system('pkill -f pironman5')
+        os.system(f'pkill -f {APP_NAME}')
     elif args.subcommand == 'launch-browser':
         if args.auto_start != '':
             if args.auto_start in TRUE_LIST:
                 print(f"Set dashboard auto start") 
                 if not os.path.exists(os.path.expanduser("~/.config/autostart")):
                     os.makedirs(os.path.expanduser("~/.config/autostart"))
-                with open(os.path.expanduser("~/.config/autostart/pironman5-dashboard.desktop"), "w") as f:
-                    f.write("""[Desktop Entry]
+                with open(os.path.expanduser(f"~/.config/autostart/{APP_NAME}-dashboard.desktop"), "w") as f:
+                    f.write(f"""[Desktop Entry]
 Type=Application
-Name=Pironman5 Launch Dashboard on Browser
-Comment=Auto launch Dashboard on browser for pironman5 on startup
-Exec=pironman5 launch-browser
+Name={NAME} Launch Dashboard on Browser
+Comment=Auto launch Dashboard on browser for {NAME} on startup
+Exec={APP_NAME} launch-browser
 Terminal=false
 Hidden=false
 NoDisplay=false
@@ -941,10 +952,10 @@ X-GNOME-Autostart-enabled=true
 X-KDE-autostart-enabled=true
 X-MATE-Autostart-enabled=true
 Categories=Utility;Network;Browser;
-Keywords=pironman5;browser;autostart;""")
+Keywords={APP_NAME};browser;autostart;""")
             elif args.auto_start in FALSE_LIST:
                 print(f"Remove dashboard auto start") 
-                os.system(f'rm -f ~/.config/autostart/pironman5-dashboard.desktop')
+                os.system(f"rm -f ~/.config/autostart/{APP_NAME}-dashboard.desktop")
             else:
                 print(f"Invalid value for auto start, it should be true/on/1 or false/off/0")
                 quit()

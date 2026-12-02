@@ -35,11 +35,12 @@ INFLUXDB_CONFIG = "/etc/influxdb/influxdb.conf"
 INFLUXDB_DATA_DIR = "/var/lib/influxdb"
 INFLUXDB_USER = "influxdb"
 INFLUXDB_SERVICE = "influxdb.service"
-PIRONMAN5_SERVICE = "pironman5.service"
-WORK_DIR = "/opt/pironman5"
-LOG_DIR = "/var/log/pironman5"
-PIRONMAN5_USER = "pironman5"
-VENV_DIR = "/opt/pironman5/venv"
+from ._constants import APP_NAME, APP_HOME, LOG_DIR, SERVICE_NAME, APP_USER
+
+PIRONMAN5_SERVICE = SERVICE_NAME
+WORK_DIR = APP_HOME
+PIRONMAN5_USER = APP_USER
+VENV_DIR = os.path.join(APP_HOME, "venv")
 VENV_PIP = VENV_DIR + "/bin/pip3"
 SYSTEM_SITE_PACKAGES = "/usr/lib/python3/dist-packages"
 
@@ -452,7 +453,7 @@ def run_doctor(fix=False, as_json=False):
                 new_active, _ = _service_state(PIRONMAN5_SERVICE)
                 results.append(
                     Result(
-                        "pironman5.service",
+                        PIRONMAN5_SERVICE,
                         STATUS_FIXED if new_active == "active" else STATUS_FAIL,
                         "active=%s" % new_active,
                         fixable=True,
@@ -461,14 +462,14 @@ def run_doctor(fix=False, as_json=False):
             else:
                 results.append(
                     Result(
-                        "pironman5.service", STATUS_WARN, "active=%s" % active, fixable=True
+                        PIRONMAN5_SERVICE, STATUS_WARN, "active=%s" % active, fixable=True
                     )
                 )
         else:
-            results.append(Result("pironman5.service", STATUS_OK, "active and enabled"))
+            results.append(Result(PIRONMAN5_SERVICE, STATUS_OK, "active and enabled"))
     else:
         results.append(
-            Result("pironman5.service", STATUS_WARN, "systemd unit not installed")
+            Result(PIRONMAN5_SERVICE, STATUS_WARN, "systemd unit not installed")
         )
 
     # -- 8. Work / log directory ownership ------------------------------

@@ -23,6 +23,7 @@ dependencies = [
 
 [project.scripts]
 pironman5 = "pironman5:_cli.main"
+pipower5 = "pironman5:_cli.main"
 
 [tool.setuptools]
 packages = ["pironman5", "pironman5.variants", "pironman5.variants.modules"]
