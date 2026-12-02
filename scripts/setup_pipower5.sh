@@ -8,7 +8,7 @@ if [ "$EUID" -ne 0 ]; then
   exit 1
 fi
 
-PIPOWER5_VERSION="${PIPOWER5_VERSION:-2.1.5-pre1}"
+PIPOWER5_VERSION="${PIPOWER5_VERSION:-2.1.6-pre1}"
 RELEASE_BASE="${PIPOWER5_RELEASE_BASE:-https://github.com/sunfounder/pipower5/releases/download/${PIPOWER5_VERSION}}"
 
 KERNEL_VERSION="$(uname -r)"
