@@ -648,7 +648,7 @@ fi
 if [ "$IS_CONTAINER" = false ]; then
     if has "gpio_fan_state" || has "vibration_switch"; then
         TITLE "Run post-install scripts"
-        RUN "bash scripts/change_rpi.gpio_to_rpi.lgpio.sh" "Migrate RPi.GPIO to rpi.lgpio"
+        RUN "VENV_PIP='${VENV_PIP}' bash scripts/change_rpi.gpio_to_rpi.lgpio.sh" "Migrate RPi.GPIO to rpi.lgpio"
     fi
 fi
 
