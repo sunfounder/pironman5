@@ -947,7 +947,12 @@ def main():
         pironman5 = Pironman5(config_path=config_path)
         pironman5.start()
     elif args.subcommand == 'stop':
-        os.system(f'pkill -f {APP_NAME}')
+        # Stop the service when there is one: pkill matches by name and also
+        # kills shells and scripts whose command line mentions the app.
+        if os.system(f'systemctl cat {SERVICE_NAME} >/dev/null 2>&1') == 0:
+            os.system(f'systemctl stop {SERVICE_NAME}')
+        else:
+            os.system(f'pkill -f {APP_NAME}')
     elif args.subcommand == 'launch-browser':
         if args.auto_start != '':
             if args.auto_start in TRUE_LIST:
