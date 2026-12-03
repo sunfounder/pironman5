@@ -674,7 +674,7 @@ fi
 # configured retention window. Use --skip-history-migration to skip it.
 if [ "$SKIP_HISTORY_MIGRATION" != true ]; then
     TITLE "Check for InfluxDB history from 1.2.x"
-    RUN "/opt/${APP_NAME}/venv/bin/${APP_NAME} migrate-history --yes 2>&1 || true; chown ${APP_USER}:${APP_USER} /opt/${APP_NAME}/.history_migrated 2>/dev/null || true" "Migrate InfluxDB history from 1.2.x"
+    RUN "/opt/${APP_NAME}/venv/bin/${APP_NAME} migrate-history --yes 2>&1 || true; chown ${APP_USER}:${APP_USER} /opt/${APP_NAME}/.history_migrated /opt/${APP_NAME}/config.json 2>/dev/null || true" "Migrate InfluxDB history from 1.2.x"
 fi
 
 if [ "$IS_CONTAINER" = false ] && [ "$variant" = "pro_max" ]; then
