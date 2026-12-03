@@ -17,6 +17,14 @@ from .utils import is_included, constrain, build_effective_config
 from .doctor import run_doctor
 from .history_migrate import run_migrate_history
 
+# The PiPower 5 command surface lives in the pipower5 package. Register it here
+# when that package is installed, so one command drives the whole machine
+# instead of asking the user which of the two commands to use.
+try:
+    from pipower5 import cli_ext as pipower5_cli
+except ImportError:
+    pipower5_cli = None
+
 AVAILABLE_PAGES = []
 AVAILABLE_EMAIL_MODES = []
 
@@ -104,13 +112,16 @@ def main():
         parser.add_argument("-rmc2", "--rgb-matrix-color2", nargs='?', default='', help='RGB color in hex format without # (e.g. 00aabb)')
         parser.add_argument("-rmp", "--rgb-matrix-speed", nargs='?', default='', help="RGB speed 0-100")
         parser.add_argument("-rmb", "--rgb-matrix-brightness", nargs='?', default='', help="RGB brightness 0-100")
-    # pipower5
-    if is_included(PERIPHERALS, "pipower5"):
-        # 定义pipower5子命令（用于调用独立的pipower5）
-        pipower_parser = subparsers.add_parser(
-            "pipower5",
-            add_help=False  # 禁用子命令的-h处理，确保透传
+    # pipower5: hardware options and firmware come from the pipower5 package
+    if pipower5_cli is not None and is_included(PERIPHERALS, "pipower5"):
+        pipower5_cli.register(parser)
+        pipower5_cli.add_subcommands(subparsers)
+        firmware_parser = subparsers.add_parser(
+            "firmware",
+            help="PiPower 5 MCU firmware: version, list, update, recover, reset, factory",
+            add_help=False,
         )
+        firmware_parser.add_argument("firmware_args", nargs=argparse.REMAINDER)
     start_parser = subparsers.add_parser("start", help=f"Start {NAME}")
     stop_parser = subparsers.add_parser("stop", help=f"Stop {NAME}")
     launch_browser_parser = subparsers.add_parser("launch-browser", help="Launch browser")
@@ -629,30 +640,24 @@ def main():
                 new_sys_config['rgb_matrix_color2'] = args.rgb_matrix_color2
                 print(f"Set RGB Matrix color2: #{args.rgb_matrix_color2} ({r}, {g}, {b})")
 
-    # # PiPower 5 settings
-    if is_included(PERIPHERALS, "pipower5"):
-        if args.subcommand == "pipower5":
-            cmd = [
-                "pipower5",
-                "-cp", CONFIG_PATH,
-                *remaining_args
-            ]
-            try:
-                import subprocess
-                result = subprocess.run(
-                    cmd,
-                    check=True,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE,
-                    text=True
-                )
-                print(result.stdout)
-            except subprocess.CalledProcessError as e:
-                print(f"Error: {e.stderr}", file=sys.stderr)
-                sys.exit(1)
-            except FileNotFoundError:
-                print("Error: pipower5 command not found, please make sure it is installed and in the environment variables", file=sys.stderr)
-                sys.exit(1)
+    # firmware (implemented in the pipower5 package)
+    # ----------------------------------------
+    if args.subcommand == 'firmware':
+        if pipower5_cli is None:
+            print("Error: the pipower5 package is not installed", file=sys.stderr)
+            sys.exit(1)
+        try:
+            sys.exit(pipower5_cli.firmware_cli(args.firmware_args or ["-h"]) or 0)
+        except KeyboardInterrupt:
+            sys.exit(130)
+
+    # info / status / send-email (implemented in the pipower5 package)
+    # ----------------------------------------
+    if pipower5_cli is not None and args.subcommand in ('info', 'status', 'send-email'):
+        event = getattr(args, 'event', None)
+        pipower5_cli.run_command(args.subcommand, [event] if event else [],
+                                 current_config, config_path)
+        quit()
 
     # update
     # ----------------------------------------
@@ -918,6 +923,16 @@ def main():
             force=args.force,
             as_json=args.json,
         ))
+
+    # PiPower 5 hardware options (implemented in the pipower5 package)
+    # ----------------------------------------
+    if pipower5_cli is not None and is_included(PERIPHERALS, "pipower5"):
+        settings = pipower5_cli.handle(args, current_config=current_config,
+                                       config_path=config_path)
+        if settings:
+            new_sys_config.update(settings)
+            pipower5_cli.save(settings, config_path)
+            quit()
 
     # Update settings
     # ----------------------------------------
