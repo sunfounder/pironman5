@@ -587,7 +587,7 @@ RUN "/opt/${APP_NAME}/venv/bin/register-python-argcomplete ${APP_NAME} > /etc/ba
 # --- Systemd auto-start ---
 if [ "$IS_CONTAINER" = false ]; then
     TITLE "Setup auto-start"
-    RUN "printf '%s\\n' '[Unit]' 'Description=${product_name} service' 'After=multi-user.target influxdb.service' 'Wants=influxdb.service' '' '[Service]' 'Type=simple' 'User=${APP_USER}' 'Group=${APP_USER}' 'Environment=SF_APP_NAME=${APP_NAME} SF_APP_HOME=${APP_HOME} SF_LOG_DIR=${APP_LOG_DIR} SF_SERVICE_NAME=${APP_SERVICE}' 'WorkingDirectory=${APP_HOME}' 'ExecStartPre=-+/bin/chmod 0775 /sys/class/pipower5' 'ExecStart=${APP_HOME}/venv/bin/${APP_NAME} start' '' '[Install]' 'WantedBy=multi-user.target' > /etc/systemd/system/${APP_SERVICE}" "Install service file"
+    RUN "printf '%s\\n' '[Unit]' 'Description=${product_name} service' 'After=network-online.target influxdb.service' 'Wants=influxdb.service' '' '[Service]' 'Type=simple' 'User=${APP_USER}' 'Group=${APP_USER}' 'Environment=SF_APP_NAME=${APP_NAME} SF_APP_HOME=${APP_HOME} SF_LOG_DIR=${APP_LOG_DIR} SF_SERVICE_NAME=${APP_SERVICE}' 'WorkingDirectory=${APP_HOME}' 'ExecStartPre=-+/bin/chmod 0775 /sys/class/pipower5' 'ExecStart=${APP_HOME}/venv/bin/${APP_NAME} start' '' '[Install]' 'WantedBy=multi-user.target' > /etc/systemd/system/${APP_SERVICE}" "Install service file"
     RUN "systemctl enable ${APP_SERVICE}" "Enable ${APP_NAME} service"
     RUN "systemctl daemon-reload" "Reload systemd"
 fi
