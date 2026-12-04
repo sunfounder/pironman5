@@ -1,7 +1,7 @@
 #!/bin/bash
 # ============================================================
 # Pironman 5 Installer
-# Supports: Pironman 5, Pironman 5 Mini, Pironman 5 Max, Pironman 5 Pro Max, Pironman 5 NAS, Pironman 5 UPS
+# Supports: Pironman 5, Pironman 5 Mini, Pironman 5 Max, Pironman 5 Pro Max, Pironman 5 NAS, Pironman 5 UPS, PiPower 5
 #
 # Usage:
 #   curl -sSL https://raw.githubusercontent.com/sunfounder/pironman5/v1/install.sh | sudo bash
@@ -49,17 +49,7 @@ installer_check_root_privileges
 # Banner
 # ============================================================
 echo -e "\033[34m"
-cat <<BANNER
-
-██████╗ ██╗██████╗  ██████╗ ███╗   ██╗███╗   ███╗ █████╗ ███╗   ██╗    ███████╗
-██╔══██╗██║██╔══██╗██╔═══██╗████╗  ██║████╗ ████║██╔══██╗████╗  ██║    ██╔════╝
-██████╔╝██║██████╔╝██║   ██║██╔██╗ ██║██╔████╔██║███████║██╔██╗ ██║    ███████╗
-██╔═══╝ ██║██╔══██╗██║   ██║██║╚██╗██║██║╚██╔╝██║██╔══██║██║╚██╗██║    ╚════██║
-██║     ██║██║  ██║╚██████╔╝██║ ╚████║██║ ╚═╝ ██║██║  ██║██║ ╚████║    ███████║
-╚═╝     ╚═╝╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═══╝╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝    ╚══════╝
-
-Pironman 5 Installer
-BANNER
+echo "SunFounder Installer"
 echo -e "\033[0m"
 
 # ============================================================
@@ -109,7 +99,7 @@ fi
 # Validate --variant
 if [ -n "$ARG_VARIANT" ]; then
     case "$ARG_VARIANT" in
-        base|mini|max|pro-max|pro_max|ups)
+        base|mini|max|pro-max|pro_max|ups|pipower5)
             # Normalize pro-max to pro_max for internal key
             [ "$ARG_VARIANT" = "pro-max" ] && ARG_VARIANT="pro_max" ;;
         *) echo "Invalid variant: $ARG_VARIANT. Valid: base, mini, max, pro-max, ups"; exit 1 ;;
@@ -137,6 +127,12 @@ PRODUCTS=(
     "Pironman 5 UPS|ups|v1"
 )
 
+# Installed by the PiPower 5 installer (--variant pipower5); not shown in the menu
+# so a Pironman 5 buyer is never offered a product they did not buy.
+HIDDEN_PRODUCTS=(
+    "PiPower 5|pipower5|v1"
+)
+
 # --- Peripherals per variant ---
 declare -A PM5_PERIPHERALS
 PM5_PERIPHERALS[base]="storage cpu network memory history log cpu_temperature gpu_temperature temperature_unit oled oled_sleep ws2812 pwm_fan_speed gpio_fan_state gpio_fan_mode pi5_power_button"
@@ -154,7 +150,7 @@ PM5_OVERLAYS[pro_max]="sunfounder-pironman5promax.dtbo"
 # ============================================================
 if [ -n "$ARG_VARIANT" ]; then
     # --variant mode: skip interactive menu
-    for prod in "${PRODUCTS[@]}"; do
+    for prod in "${PRODUCTS[@]}" "${HIDDEN_PRODUCTS[@]}"; do
         IFS='|' read -r p_name p_variant p_branch <<< "$prod"
         if [ "$p_variant" = "$ARG_VARIANT" ]; then
             product_name="$p_name"
@@ -196,6 +192,22 @@ else
 
     IFS='|' read -r product_name variant branch <<< "${PRODUCTS[$selected]}"
 fi
+
+# ============================================================
+# Install identity: one knob drives every user-visible name.
+# A fresh PiPower 5 install is branded pipower5; adding PiPower 5 to an
+# existing Pironman 5 installation keeps the pironman5 identity (plugin).
+# ============================================================
+APP_NAME="pironman5"
+if [ "$variant" = "pipower5" ] && [ ! -f /opt/${APP_NAME}/.variant ]; then
+    APP_NAME="pipower5"
+fi
+APP_HOME="/opt/${APP_NAME}"
+APP_LOG_DIR="/var/log/${APP_NAME}"
+APP_SERVICE="${APP_NAME}.service"
+APP_USER="${APP_NAME}"
+APP_BIN="/usr/local/bin/${APP_NAME}"
+APP_SRC="${HOME}/.${APP_NAME}-src"
 
 # Source base URLs — switch to Gitee mirror with --cn
 # Note: Gitee raw URL format differs from GitHub: needs a /raw/ segment.
@@ -240,7 +252,7 @@ SF_RPI_STATUS_BRANCH="main"
 # All overlays copied below
 
 # UPS and pipower5 variants have pipower5 as a built-in module
-if [ "$variant" = "ups" ]; then
+if [ "$variant" = "ups" ] || [ "$variant" = "pipower5" ]; then
     INSTALL_PIPOWER5=true
 fi
 
@@ -361,7 +373,7 @@ fi
 
 # --- Plugin-only install (incremental, only when no --variant given) ---
 if [ "$_PLUGIN_ONLY" = true ]; then
-    VENV_PIP="/opt/pironman5/venv/bin/pip3"
+    VENV_PIP="/opt/${APP_NAME}/venv/bin/pip3"
     # GIT_REPO already set to mirror source above (with --cn)
     branch="${BRANCH_OVERRIDE:-v1}"
 
@@ -385,20 +397,20 @@ if [ "$_PLUGIN_ONLY" = true ]; then
             RUN "${VENV_PIP} install ${PIPOWER5_SRC}" "Install pipower5 from local source"
 
             TITLE "Copy email templates"
-            RUN "mkdir -p /opt/pironman5/email_templates" "Create email template dir"
-            RUN "cp -r ${PIPOWER5_SRC}/email_templates/* /opt/pironman5/email_templates/" "Copy email templates"
+            RUN "mkdir -p /opt/${APP_NAME}/email_templates" "Create email template dir"
+            RUN "cp -r ${PIPOWER5_SRC}/email_templates/* /opt/${APP_NAME}/email_templates/" "Copy email templates"
 
             TITLE "Create symlinks"
-            RUN "ln -sf /opt/pironman5/venv/bin/pipower5 /usr/local/bin/pipower5" "Create pipower5 symlink"
+            RUN "ln -sf /opt/${APP_NAME}/venv/bin/pipower5 /usr/local/bin/pipower5" "Create pipower5 symlink"
         fi
 
         TITLE "Setup PiPower5 groups"
         RUN "getent group pipower5 > /dev/null 2>&1 || groupadd -r pipower5" "Create pipower5 group"
-        RUN "usermod -aG i2c pironman5 2>/dev/null; usermod -aG pipower5 pironman5 2>/dev/null; true" "Add pironman5 to i2c+pipower5"
+        RUN "usermod -aG i2c,gpio ${APP_USER} 2>/dev/null; usermod -aG pipower5 ${APP_USER} 2>/dev/null; true" "Add ${APP_NAME} to i2c+gpio+pipower5"
 
         TITLE "Copy udev rules"
     RUN "cp ${PIPOWER5_SRC}/rules/99-pipower5.rules /etc/udev/rules.d/" "Copy udev rules"
-    RUN "udevadm control --reload-rules" "Reload udev"
+    RUN "udevadm control --reload-rules; udevadm trigger --subsystem-match=pipower5" "Reload udev and apply permissions"
 
     TITLE "Copy device tree overlay"
         OVERLAY_SEARCH_PATHS="/boot/firmware/current/overlays /boot/firmware/overlays /boot/overlays"
@@ -421,7 +433,7 @@ if [ "$_PLUGIN_ONLY" = true ]; then
         fi
 
         TITLE "Enable PiPower5 plugin"
-        RUN "echo pipower5 >> /opt/pironman5/.custom_module" "Write custom module"
+        RUN "echo pipower5 >> /opt/${APP_NAME}/.custom_module" "Write custom module"
         echo "========================================="
         echo ""
     fi
@@ -456,13 +468,13 @@ TITLE "Install build dependencies"
 RUN "DEBIAN_FRONTEND=noninteractive apt-get update" "Update package list"
 RUN "DEBIAN_FRONTEND=noninteractive apt-get install -y python3-pip python3-venv git curl" "Install build dependencies"
 
-TITLE "Clone pironman5 repository"
-RUN "rm -rf ${HOME}/pironman5" "Remove existing pironman5 directory"
-RUN "git clone -b ${branch} --depth=1 ${GIT_REPO}pironman5 ${HOME}/pironman5" "Clone pironman5"
+TITLE "Clone ${product_name} source"
+RUN "rm -rf ${APP_SRC}" "Remove existing source directory"
+RUN "git clone -b ${branch} --depth=1 ${GIT_REPO}pironman5 ${APP_SRC}" "Clone source"
 if [ "$IS_CONTAINER" = false ]; then
-    RUN "chown -R ${USERNAME}:${USERNAME} ${HOME}/pironman5" "Set repo ownership"
+    RUN "chown -R ${USERNAME}:${USERNAME} ${APP_SRC}" "Set repo ownership"
 fi
-CD "${HOME}/pironman5"
+CD "${APP_SRC}"
 
 # --- Pre-install scripts ---
 if [ -n "$PRE_SCRIPTS" ]; then
@@ -479,38 +491,38 @@ RUN "DEBIAN_FRONTEND=noninteractive apt-get install -y ${APT_DEPS}" "Install APT
 # --- User and group setup ---
 if [ "$IS_CONTAINER" = false ]; then
     TITLE "Setup system user"
-    RUN "getent group pironman5 > /dev/null || groupadd -r pironman5" "Create pironman5 group"
-    RUN "getent passwd pironman5 > /dev/null || useradd -r -g pironman5 -s /sbin/nologin -d /opt/pironman5 -m pironman5" "Create pironman5 user"
-    RUN "usermod -aG pironman5 ${USERNAME}" "Add ${USERNAME} to pironman5 group"
+    RUN "getent group ${APP_USER} > /dev/null || groupadd -r ${APP_USER}" "Create ${APP_NAME} group"
+    RUN "getent passwd ${APP_USER} > /dev/null || useradd -r -g ${APP_USER} -s /sbin/nologin -d /opt/${APP_NAME} -m ${APP_USER}" "Create ${APP_NAME} user"
+    RUN "usermod -aG ${APP_USER} ${USERNAME}" "Add ${USERNAME} to ${APP_NAME} group"
 
     TITLE "Setup sudo permissions"
-    RUN "echo 'pironman5 ALL=(ALL) NOPASSWD: /usr/sbin/shutdown, /usr/sbin/reboot, /usr/sbin/poweroff, /usr/sbin/halt, /usr/bin/systemctl, /usr/bin/lsblk' | tee /etc/sudoers.d/pironman5 > /dev/null" "Create sudoers file"
-    RUN "chmod 0440 /etc/sudoers.d/pironman5" "Set sudoers permissions"
+    RUN "echo '${APP_USER} ALL=(ALL) NOPASSWD: /usr/sbin/shutdown, /usr/sbin/reboot, /usr/sbin/poweroff, /usr/sbin/halt, /usr/bin/systemctl, /usr/bin/lsblk' | tee /etc/sudoers.d/${APP_USER} > /dev/null" "Create sudoers file"
+    RUN "chmod 0440 /etc/sudoers.d/${APP_USER}" "Set sudoers permissions"
 
     if [ -n "$GROUP_LIST" ]; then
         TITLE "Add user to groups"
         for group in $GROUP_LIST; do
-            RUN "getent group ${group} > /dev/null 2>&1 || groupadd -r ${group}; usermod -aG ${group} pironman5" "Setup ${group} group"
+            RUN "getent group ${group} > /dev/null 2>&1 || groupadd -r ${group}; usermod -aG ${group} ${APP_USER}" "Setup ${group} group"
         done
     fi
 fi
 
 # --- Working directory and venv ---
 TITLE "Create working directory"
-RUN "mkdir -p /opt/pironman5 /var/log/pironman5" "Create directories"
-RUN "touch /var/log/pironman5/pironman5.log" "Create log file"
+RUN "mkdir -p /opt/${APP_NAME} /var/log/${APP_NAME}" "Create directories"
+RUN "touch /var/log/${APP_NAME}/${APP_NAME}.log" "Create log file"
 if [ "$IS_CONTAINER" = false ]; then
-    RUN "chmod 775 /opt/pironman5" "Set work directory permissions"
-    RUN "chown -R pironman5:pironman5 /opt/pironman5" "Set work directory owner"
-    RUN "chmod 775 /var/log/pironman5" "Set log directory permissions"
-    RUN "chown -R pironman5:pironman5 /var/log/pironman5" "Set log directory owner"
-    RUN "chmod 664 /var/log/pironman5/pironman5.log" "Set log file permissions"
-    RUN "chown pironman5:pironman5 /var/log/pironman5/pironman5.log" "Set log file owner"
+    RUN "chmod 775 /opt/${APP_NAME}" "Set work directory permissions"
+    RUN "chown -R ${APP_USER}:${APP_USER} /opt/${APP_NAME}" "Set work directory owner"
+    RUN "chmod 775 /var/log/${APP_NAME}" "Set log directory permissions"
+    RUN "chown -R ${APP_USER}:${APP_USER} /var/log/${APP_NAME}" "Set log directory owner"
+    RUN "chmod 664 /var/log/${APP_NAME}/${APP_NAME}.log" "Set log file permissions"
+    RUN "chown ${APP_USER}:${APP_USER} /var/log/${APP_NAME}/${APP_NAME}.log" "Set log file owner"
 fi
-RUN "rm -rf /opt/pironman5/venv" "Remove old virtual environment"
-RUN "python3 -m venv /opt/pironman5/venv --system-site-packages" "Create virtual environment"
+RUN "rm -rf /opt/${APP_NAME}/venv" "Remove old virtual environment"
+RUN "python3 -m venv /opt/${APP_NAME}/venv --system-site-packages" "Create virtual environment"
 
-VENV_PIP="/opt/pironman5/venv/bin/pip3"
+VENV_PIP="/opt/${APP_NAME}/venv/bin/pip3"
 
 # --- Uninstall conflicting packages ---
 if has "gpio_fan_state" || has "vibration_switch"; then
@@ -524,7 +536,7 @@ RUN "${VENV_PIP} install --upgrade ${PIP_DEPS}" "Install Python packages"
 
 # --- Install Python source packages ---
 TITLE "Install Python packages from source"
-RUN "${VENV_PIP} install ./ " "Install pironman5"
+RUN "${VENV_PIP} install ./ " "Install ${APP_NAME}"
 RUN "${VENV_PIP} install git+${GIT_REPO}pm_auto.git@${PM_AUTO_BRANCH}" "Install pm_auto"
 RUN "${VENV_PIP} install git+${GIT_REPO}sf_rpi_status.git@${SF_RPI_STATUS_BRANCH}" "Install sf_rpi_status"
 RUN "${VENV_PIP} install git+${GIT_REPO}pm_dashboard.git@${DASHBOARD_BRANCH}" "Install pm_dashboard"
@@ -550,33 +562,33 @@ if [ "$INSTALL_PIPOWER5" = true ]; then
 
     TITLE "Install PiPower5 Python package"
     RUN "${VENV_PIP} install git+${GIT_REPO}pipower5.git@${PIPOWER5_BRANCH}" "Install pipower5"
-    RUN "ln -sf /opt/pironman5/venv/bin/pipower5 /usr/local/bin/pipower5" "Create pipower5 symlink"
+    RUN "ln -sf /opt/${APP_NAME}/venv/bin/pipower5 /usr/local/bin/pipower5" "Create pipower5 symlink"
 
     if [ "$IS_CONTAINER" = false ]; then
         TITLE "Setup PiPower5 udev rules"
         RUN "cp ${PIPOWER5_SRC}/rules/99-pipower5.rules /etc/udev/rules.d/" "Copy udev rules"
-        RUN "udevadm control --reload-rules" "Reload udev"
+        RUN "udevadm control --reload-rules; udevadm trigger --subsystem-match=pipower5" "Reload udev and apply permissions"
     fi
 
     TITLE "Copy PiPower5 email templates"
-    RUN "mkdir -p /opt/pironman5/email_templates" "Create email template dir"
-    RUN "cp -r ${PIPOWER5_SRC}/email_templates/* /opt/pironman5/email_templates/" "Copy email templates"
+    RUN "mkdir -p /opt/${APP_NAME}/email_templates" "Create email template dir"
+    RUN "cp -r ${PIPOWER5_SRC}/email_templates/* /opt/${APP_NAME}/email_templates/" "Copy email templates"
 fi
 
 # --- Symlinks ---
 TITLE "Create symlinks"
-RUN "ln -sf /opt/pironman5/venv/bin/pironman5 /usr/local/bin/pironman5" "Create pironman5 symlink"
+RUN "ln -sf /opt/${APP_NAME}/venv/bin/${APP_NAME} ${APP_BIN}" "Create ${APP_NAME} symlink"
 
 # --- Shell completion ---
 TITLE "Setup shell completion"
 RUN "${VENV_PIP} install --ignore-installed argcomplete" "Install argcomplete"
-RUN "/opt/pironman5/venv/bin/register-python-argcomplete pironman5 > /etc/bash_completion.d/pironman5" "Register bash completion"
+RUN "/opt/${APP_NAME}/venv/bin/register-python-argcomplete ${APP_NAME} > /etc/bash_completion.d/${APP_NAME}" "Register bash completion"
 
 # --- Systemd auto-start ---
 if [ "$IS_CONTAINER" = false ]; then
     TITLE "Setup auto-start"
-    RUN "cp bin/pironman5.service /etc/systemd/system/" "Install service file"
-    RUN "systemctl enable pironman5.service" "Enable pironman5 service"
+    RUN "printf '%s\\n' '[Unit]' 'Description=${product_name} service' 'After=network-online.target influxdb.service' 'Wants=influxdb.service' '' '[Service]' 'Type=simple' 'User=${APP_USER}' 'Group=${APP_USER}' 'Environment=SF_APP_NAME=${APP_NAME} SF_APP_HOME=${APP_HOME} SF_LOG_DIR=${APP_LOG_DIR} SF_SERVICE_NAME=${APP_SERVICE}' 'WorkingDirectory=${APP_HOME}' 'ExecStartPre=-+/bin/chmod 0775 /sys/class/pipower5' 'ExecStart=${APP_HOME}/venv/bin/${APP_NAME} start' '' '[Install]' 'WantedBy=multi-user.target' > /etc/systemd/system/${APP_SERVICE}" "Install service file"
+    RUN "systemctl enable ${APP_SERVICE}" "Enable ${APP_NAME} service"
     RUN "systemctl daemon-reload" "Reload systemd"
 fi
 
@@ -603,7 +615,7 @@ if [ "$IS_CONTAINER" = false ]; then
         installer_log_failed "Device tree overlay directory not found. Checked: ${OVERLAY_SEARCH_PATHS}"
     else
         if [ -n "${PM5_OVERLAYS[$variant]}" ] && [ "${PM5_OVERLAYS[$variant]}" != "" ]; then
-            RUN "cp ${HOME}/pironman5/overlays/${PM5_OVERLAYS[$variant]} ${OVERLAY_PATH}/" "Copy ${PM5_OVERLAYS[$variant]}"
+            RUN "cp ${APP_SRC}/overlays/${PM5_OVERLAYS[$variant]} ${OVERLAY_PATH}/" "Copy ${PM5_OVERLAYS[$variant]}"
         fi
         if [ "$INSTALL_PIPOWER5" = true ]; then
             # Copy pipower5 DT overlay at runtime (after make dtbo has built it)
@@ -619,7 +631,7 @@ fi
 TITLE "Persist device tree overlays"
 RUN "mkdir -p /usr/local/share/sunfounder/overlays" "Create persistent overlay directory"
 if [ -n "${PM5_OVERLAYS[$variant]}" ] && [ "${PM5_OVERLAYS[$variant]}" != "" ]; then
-    RUN "cp ${HOME}/pironman5/overlays/${PM5_OVERLAYS[$variant]} /usr/local/share/sunfounder/overlays/" "Persist ${PM5_OVERLAYS[$variant]}"
+    RUN "cp ${APP_SRC}/overlays/${PM5_OVERLAYS[$variant]} /usr/local/share/sunfounder/overlays/" "Persist ${PM5_OVERLAYS[$variant]}"
 fi
 if [ "$INSTALL_PIPOWER5" = true ]; then
     RUN "if [ -f ${PIPOWER5_SRC}/driver/sunfounder-pipower5.dtbo ]; then cp ${PIPOWER5_SRC}/driver/sunfounder-pipower5.dtbo /usr/local/share/sunfounder/overlays/; elif [ -f ${PIPOWER5_SRC}/sunfounder-pipower5.dtbo ]; then cp ${PIPOWER5_SRC}/sunfounder-pipower5.dtbo /usr/local/share/sunfounder/overlays/; else curl -fsSL $PIPOWER5_DTBO_URL -o /usr/local/share/sunfounder/overlays/sunfounder-pipower5.dtbo; fi" "Persist PiPower5 device tree overlay"
@@ -628,7 +640,7 @@ fi
 if [ "$IS_CONTAINER" = false ]; then
 TITLE "Install kernel postinst hook"
 RUN "mkdir -p /etc/kernel/postinst.d" "Create postinst.d directory"
-RUN "cp ${HOME}/pironman5/bin/sunfounder-dtbos-hook /etc/kernel/postinst.d/sunfounder-dtbos && chmod +x /etc/kernel/postinst.d/sunfounder-dtbos" "Install kernel postinst hook"
+RUN "cp ${APP_SRC}/bin/sunfounder-dtbos-hook /etc/kernel/postinst.d/sunfounder-dtbos && chmod +x /etc/kernel/postinst.d/sunfounder-dtbos" "Install kernel postinst hook"
 RUN "/etc/kernel/postinst.d/sunfounder-dtbos" "Run postinst hook now for existing overlay dirs"
 fi
 
@@ -636,23 +648,23 @@ fi
 if [ "$IS_CONTAINER" = false ]; then
     if has "gpio_fan_state" || has "vibration_switch"; then
         TITLE "Run post-install scripts"
-        RUN "bash scripts/change_rpi.gpio_to_rpi.lgpio.sh" "Migrate RPi.GPIO to rpi.lgpio"
+        RUN "VENV_PIP='${VENV_PIP}' bash scripts/change_rpi.gpio_to_rpi.lgpio.sh" "Migrate RPi.GPIO to rpi.lgpio"
     fi
 fi
 
 # --- Fix permissions ---
 if [ "$IS_CONTAINER" = false ]; then
     TITLE "Finalize permissions"
-    RUN "chmod +x /opt/pironman5" "Set execution permission on work dir"
-    RUN "chown -R pironman5:pironman5 /opt/pironman5" "Set final ownership"
+    RUN "chmod +x /opt/${APP_NAME}" "Set execution permission on work dir"
+    RUN "chown -R ${APP_USER}:${APP_USER} /opt/${APP_NAME}" "Set final ownership"
 fi
 
 # --- Write variant file ---
 TITLE "Write product variant"
-RUN "mkdir -p /opt/pironman5" "Ensure work directory exists"
-RUN "echo -n '${variant}' > /opt/pironman5/.variant" "Write variant identifier"
+RUN "mkdir -p /opt/${APP_NAME}" "Ensure work directory exists"
+RUN "echo -n '${variant}' > /opt/${APP_NAME}/.variant" "Write variant identifier"
 if [ "$INSTALL_PIPOWER5" = true ]; then
-    RUN "echo -n 'pipower5' > /opt/pironman5/.custom_module" "Write custom module"
+    RUN "echo -n 'pipower5' > /opt/${APP_NAME}/.custom_module" "Write custom module"
 fi
 
 # --- Migrate the history written by an older (1.2.x) installation ---
@@ -662,7 +674,7 @@ fi
 # configured retention window. Use --skip-history-migration to skip it.
 if [ "$SKIP_HISTORY_MIGRATION" != true ]; then
     TITLE "Check for InfluxDB history from 1.2.x"
-    RUN "/opt/pironman5/venv/bin/pironman5 migrate-history --yes 2>&1 || true; chown pironman5:pironman5 /opt/pironman5/.history_migrated 2>/dev/null || true" "Migrate InfluxDB history from 1.2.x"
+    RUN "/opt/${APP_NAME}/venv/bin/${APP_NAME} migrate-history --yes 2>&1 || true; chown ${APP_USER}:${APP_USER} /opt/${APP_NAME}/.history_migrated /opt/${APP_NAME}/config.json 2>/dev/null || true" "Migrate InfluxDB history from 1.2.x"
 fi
 
 if [ "$IS_CONTAINER" = false ] && [ "$variant" = "pro_max" ]; then
@@ -704,11 +716,11 @@ if [ "$IS_CONTAINER" = false ] && [ "$variant" = "pro_max" ]; then
     echo ""
     read -p "Auto-launch dashboard on 4.3\" screen at startup? [Y/n]: " install_browser < /dev/tty
     if [[ "$install_browser" =~ ^[Yy]?$ ]]; then
-        LAUNCH_CMD='/opt/pironman5/venv/bin/python3 -c "from pironman5._launch_browser import run; run()"'
+        LAUNCH_CMD='/opt/${APP_NAME}/venv/bin/python3 -c "from pironman5._launch_browser import run; run()"'
         # XDG autostart (GNOME/KDE/XFCE)
         AUTOSTART_DIR="${HOME}/.config/autostart"
         mkdir -p "$AUTOSTART_DIR"
-        cat > "${AUTOSTART_DIR}/pironman5-dashboard.desktop" << EOF
+        cat > "${AUTOSTART_DIR}/${APP_NAME}-dashboard.desktop" << EOF
 [Desktop Entry]
 Type=Application
 Name=Pironman 5 Dashboard
@@ -716,11 +728,11 @@ Comment=Auto-launch Pironman 5 dashboard on the 4.3" screen
 Exec=${LAUNCH_CMD}
 X-GNOME-Autostart-enabled=true
 EOF
-        chown "${USERNAME}:${USERNAME}" "${AUTOSTART_DIR}/pironman5-dashboard.desktop"
+        chown "${USERNAME}:${USERNAME}" "${AUTOSTART_DIR}/${APP_NAME}-dashboard.desktop"
         # labwc autostart (Raspberry Pi OS Wayland)
         LABWC_DIR="${HOME}/.config/labwc"
         mkdir -p "$LABWC_DIR"
-        grep -q 'pironman5' "${LABWC_DIR}/autostart" 2>/dev/null || \
+        grep -q '${APP_NAME}' "${LABWC_DIR}/autostart" 2>/dev/null || \
             echo "${LAUNCH_CMD} &" >> "${LABWC_DIR}/autostart"
         chown "${USERNAME}:${USERNAME}" "${LABWC_DIR}/autostart" 2>/dev/null || true
         echo "Autostart entry created. Dashboard will launch on next desktop login."
@@ -760,7 +772,7 @@ EOF
 
         # Try to launch immediately if desktop is available
         if [ -n "$DISPLAY" ] || [ -n "$WAYLAND_DISPLAY" ] || [ -S /run/user/1000/wayland-0 ]; then
-            /opt/pironman5/venv/bin/python3 -c "from pironman5._launch_browser import run; run()" 2>/dev/null || true
+            /opt/${APP_NAME}/venv/bin/python3 -c "from pironman5._launch_browser import run; run()" 2>/dev/null || true
         fi
     fi
 fi

@@ -1,11 +1,12 @@
 from os import path
 
+from .._constants import APP_HOME
 from .modules import assemble
 from .products import PRODUCT_DEFINITIONS
 
 
 def _detect_variant_key():
-    variant_path = "/opt/pironman5/.variant"
+    variant_path = path.join(APP_HOME, ".variant")
     if path.exists(variant_path):
         with open(variant_path, "r") as f:
             variant = f.read().strip()
@@ -15,7 +16,7 @@ def _detect_variant_key():
 
 
 def _custom_modules():
-    custom_path = "/opt/pironman5/.custom_module"
+    custom_path = path.join(APP_HOME, ".custom_module")
     if not path.exists(custom_path):
         return []
     with open(custom_path) as f:
