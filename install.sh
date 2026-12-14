@@ -104,7 +104,7 @@ if [ -n "$ARG_VARIANT" ]; then
             [ "$ARG_VARIANT" = "pro-max" ] && ARG_VARIANT="pro_max"
             # Legacy alias: ups -> ultra
             [ "$ARG_VARIANT" = "ups" ] && ARG_VARIANT="ultra" ;;
-        *) echo "Invalid variant: $ARG_VARIANT. Valid: base, mini, max, pro-max, ups, ultra"; exit 1 ;;
+        *) echo "Invalid variant: $ARG_VARIANT. Valid: base, mini, max, pro-max, ups, ultra, pipower5"; exit 1 ;;
     esac
 fi
 
@@ -126,7 +126,7 @@ PRODUCTS=(
     "Pironman 5 Max|max|v1"
     "Pironman 5 Pro Max|pro_max|v1"
     "Pironman 5 Mini|mini|v1"
-    "Pironman 5 Ultra|ultra|v1"
+    "Pironman 5 Ultra|ultra|ultra"
 )
 
 # Installed by the PiPower 5 installer (--variant pipower5); not shown in the menu
