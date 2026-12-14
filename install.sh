@@ -382,7 +382,14 @@ if [ "$_PLUGIN_ONLY" = true ]; then
     if [ "$INSTALL_PLUGIN" = "pipower5" ]; then
         TITLE "Clone PiPower 5 source"
         PIPOWER5_BRANCH="${PIPOWER5_BRANCH:-${PIPOWER5_BRANCH_ARG:-v2}}"
-        PIPOWER5_SRC="${HOME}/pipower5"
+        PIPOWER5_SRC="${HOME}/.sunfounder/pipower5-src"
+# Older installs cloned the source to ~/pipower5, where it sits next to the
+# user's own folders and makes them wonder what product they installed.
+# Move that checkout under the hidden directory instead.
+if [ -d "${HOME}/pipower5/.git" ] && [ ! -d "${PIPOWER5_SRC}" ]; then
+    mkdir -p "$(dirname "${PIPOWER5_SRC}")"
+    mv "${HOME}/pipower5" "${PIPOWER5_SRC}" 2>/dev/null || true
+fi
         if [ -d "${PIPOWER5_SRC}" ]; then
             RUN "cd ${PIPOWER5_SRC} && git fetch origin && git checkout ${PIPOWER5_BRANCH} && git pull origin ${PIPOWER5_BRANCH}" "Update PiPower 5 source"
         else
@@ -546,7 +553,14 @@ RUN "${VENV_PIP} install git+${GIT_REPO}pm_dashboard.git@${DASHBOARD_BRANCH}" "I
 # --- Install PiPower5 ---
 if [ "$INSTALL_PIPOWER5" = true ]; then
     PIPOWER5_BRANCH="${PIPOWER5_BRANCH:-${PIPOWER5_BRANCH_ARG:-v2}}"
-    PIPOWER5_SRC="${HOME}/pipower5"
+    PIPOWER5_SRC="${HOME}/.sunfounder/pipower5-src"
+# Older installs cloned the source to ~/pipower5, where it sits next to the
+# user's own folders and makes them wonder what product they installed.
+# Move that checkout under the hidden directory instead.
+if [ -d "${HOME}/pipower5/.git" ] && [ ! -d "${PIPOWER5_SRC}" ]; then
+    mkdir -p "$(dirname "${PIPOWER5_SRC}")"
+    mv "${HOME}/pipower5" "${PIPOWER5_SRC}" 2>/dev/null || true
+fi
 
     TITLE "Clone PiPower5 source"
     if [ -d "${PIPOWER5_SRC}" ]; then
