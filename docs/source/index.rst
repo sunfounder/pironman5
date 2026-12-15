@@ -63,8 +63,8 @@ Below is a comparison of specifications for all products in the Pironman 5 serie
    "Input", "USB Type C PD, 5-15V, 45W Max", "USB Type C, 5V/5A", "USB Type C, 5V/5A", "USB Type C, 5V/5A", "USB Type C, 5V/5A"
    "Power Button", "✔", "✔", "✔", "✔", "✔"
    "Battery / UPS", "✔ 7.4V 2000mAh", "X", "X", "X", "X"
-   "Exterior Material 1", "Sheet Metal", "Silver Aluminum Alloy", "Black Aluminum Alloy", "Black Aluminum Alloy", "Silver Aluminum Alloy"
-   "Exterior Material 2", "Acrylic", "Transparent Acrylic", "Black Acrylic", "Black Acrylic", "Black Acrylic"
+   "Exterior Material 1", "Black Aluminum Alloy", "Silver Aluminum Alloy", "Black Aluminum Alloy", "Black Aluminum Alloy", "Silver Aluminum Alloy"
+   "Exterior Material 2", "Black Acrylic", "Transparent Acrylic", "Black Acrylic", "Black Acrylic", "Black Acrylic"
    "Cooler", "CPU Heatsink + Turbo Fan", "Tower Cooler", "Tower Cooler", "Tower Cooler", "Active Cooler"
    "IR Receiver", "X", "✔", "✔", "✔", "X"
    "GPIO Fans Number", "0", "2", "2", "2", "1"
@@ -74,7 +74,7 @@ Below is a comparison of specifications for all products in the Pironman 5 serie
    "OLED Activation", "Wake on Button", "Wake on Button", "Wake on Button", "Wake on Button", ""
    "Support NVMe SSD", "2", "1", "2", "2", "1"
    "Speaker Output", "✔ Stereo + 3.5mm", "X", "X", "X", "X"
-   "Dimension", "-", "111.9x78.5x117mm", "140.9x77.0x138.7mm", "111.9x78.5x117mm", "67.8x98.6x101.5mm"
+   "Dimension", "107x87x125mm", "111.9x78.5x117mm", "140.9x77.0x138.7mm", "111.9x78.5x117mm", "67.8x98.6x101.5mm"
 
 
 If you have any questions, please send an email to service@sunfounder.com and we will respond as soon as possible.
