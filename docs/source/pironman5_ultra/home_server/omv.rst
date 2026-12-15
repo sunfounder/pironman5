@@ -45,9 +45,9 @@ Please follow these steps to install OpenMediaVault on your Raspberry Pi:
 
    .. code-block:: bash
 
-      wget https://github.com/OpenMediaVault-Plugin-Developers/installScript/raw/master/install  
-      chmod +x install  
-      sudo ./install -n
+      sudo wget -O - https://github.com/OpenMediaVault-Plugin-Developers/installScript/raw/master/install | sudo bash
+
+
 
    This will download and run the installation script for OpenMediaVault. Do not restart your Raspberry Pi after installation.
 

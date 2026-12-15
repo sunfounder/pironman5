@@ -7,13 +7,13 @@
 .. _set_up_pironman5_ultra:
 
 4. Setting Up or Installing Software
-================================================
+=================================================
 
 Insert the Micro SD card or NVMe SSD with the system into Pironman 5 Ultra, then press the power button. **No external power supply is required** — the built-in PiPower 5 module runs on the battery.
 
-The power LEDs light up right away, and the RGB light strip and front RGB fans start their breathing effect. Both are driven by the microcontroller on the RGB module, so they work **even before the** ``pironman5`` **software is installed**. The OLED screen stays blank until it is configured.
+The power LEDs light up right away, and the RGB light strip and front RGB fans start their breathing effect. Their lighting is driven by the microcontroller on the RGB module, so it works **even before the** ``pironman5`` **software is installed**.
 
-Log in to your Raspberry Pi (see |link_rpi_get_start|), then follow the tutorial for your system:
+You need to follow the tutorial below to get your OLED screen working, control the fans, and set other effects for the RGB lights:
 
 .. toctree::
     :maxdepth: 1

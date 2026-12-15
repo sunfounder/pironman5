@@ -9,7 +9,7 @@
 
 Before assembling and using your Pironman 5 Ultra, please make sure you have the following components ready. Some items are required for basic operation, while others are optional and depend on how you plan to use your Raspberry Pi.
 
-.. note::
+.. warning::
 
    Pironman 5 Ultra can only run on a **64-bit operating system**. Prepare a 64-bit image such as Raspberry Pi OS 64-bit or Ubuntu 64-bit. 32-bit systems are not supported.
 

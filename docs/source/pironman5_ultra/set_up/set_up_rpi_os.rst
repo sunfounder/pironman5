@@ -13,15 +13,12 @@ Setting Up on Raspberry Pi OS/Ubuntu/Kali Linux
     :align: center
 
 
-If you have installed Raspberry Pi OS, Ubuntu or Kali Linux on your Raspberry Pi, you will need to configure Pironman 5 Ultra using the command line.
+Pironman 5 Ultra is configured from the command line. The steps below are the same for Raspberry Pi OS, Ubuntu and Kali Linux.
 
-.. note::
+Before you start, check that:
 
-  Pironman 5 Ultra and the PiPower 5 module only support **64-bit operating systems** (for example Raspberry Pi OS 64-bit or Ubuntu 64-bit). **32-bit systems are not supported.**
-
-.. note::
-
-  Before configuring, you need to boot up and log into your Raspberry Pi. If you're unsure how to log in, you can visit the official Raspberry Pi website: |link_rpi_get_start|.
+* **You are logged in.** Boot up the Raspberry Pi and log in. If you're unsure how to log in, see the official Raspberry Pi documentation: |link_rpi_get_start|.
+* **The system is 64-bit.** Pironman 5 Ultra and the PiPower 5 module only support **64-bit operating systems** (for example Raspberry Pi OS 64-bit or Ubuntu 64-bit). **32-bit systems are not supported.**
 
 
 .. _safe_shutdown_ultra:
@@ -90,12 +87,6 @@ PiPower 5 relies on the Raspberry Pi shutdown state to control the power output.
       5) Pironman 5 Ultra
 
       Enter number [1-5]:
-
-   You can also skip the menu and specify the model directly:
-
-   .. code-block:: shell
-
-      curl -sSL "https://raw.githubusercontent.com/sunfounder/pironman5/v1/install.sh" | sudo bash -s -- --variant ultra
 
 #. Once the installation is complete, reboot the Raspberry Pi as prompted. The first startup may take up to 30 seconds while the services initialize.
 

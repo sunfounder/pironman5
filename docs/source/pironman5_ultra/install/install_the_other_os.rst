@@ -13,16 +13,20 @@ You can choose the installation method based on whether you have a Micro SD or a
 
   If you are using a Micro SD card, you can simply follow the first method below.
 
+  .. toctree::
+     :maxdepth: 1
+    
+     install_to_sd_other_os
+  
 **Using an M.2 NVMe SSD**
 
-  * If you are using an M.2 NVMe SSD, you will also need an **M.2 NVMe SSD Enclosure Adapter** to connect your SSD to your computer and follow the second method to install the OS.
+  If you are using an M.2 NVMe SSD, you will also need an **M.2 NVMe SSD Enclosure Adapter** to connect your SSD to your computer and follow the second method to install the OS.
   
-    .. image:: img/m2_nvme_adapter.png
-        :width: 300
-        :align: center
+  .. toctree::
+     :maxdepth: 1
+  
+     install_to_nvme_other_os
 
-.. toctree::
-    :maxdepth: 1
-
-    install_to_sd_other_os
-    install_to_nvme_other_os
+  .. image:: img/m2_nvme_adapter.png
+     :width: 300
+     :align: center

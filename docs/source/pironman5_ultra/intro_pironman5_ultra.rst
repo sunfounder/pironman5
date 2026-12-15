@@ -30,7 +30,7 @@ It has a built-in **7.4V 2000mAh Power Pack (SFB20003C2S)** battery, supporting 
 * **Audio Output**: Built-in 4Ω 3W stereo speakers and a 3.5mm headphone jack, with Auto/ON output mode switching.
 * **Versatile Use Cases**: Ideal for NAS, smart home, media centers and AI projects.
 
-.. note::
+.. warning::
 
    Pironman 5 Ultra uses the **PiPower 5** module and requires a **64-bit operating system**, such as Raspberry Pi OS 64-bit or Ubuntu 64-bit. **32-bit systems are not supported.**
 

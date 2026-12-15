@@ -6,8 +6,8 @@
 
 .. _install_os_sd_rpi_ultra:
 
-Installing the Operating System
-===================================
+Installing the OS on a Micro SD Card
+===============================================
 
 Before using your Raspberry Pi, you need to install **Raspberry Pi OS** onto a microSD card.  
 This guide explains how to do that using **Raspberry Pi Imager** in a simple, beginner-friendly way.
