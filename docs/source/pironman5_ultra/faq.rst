@@ -22,8 +22,7 @@ Quick Troubleshooting
 * Power button not working → :ref:`faq_power_button_not_work_ultra`
 * OLED screen not working → :ref:`faq_oled_ultra`
 * RGB lighting not working → :ref:`faq_rgb_ultra`
-* Fans not working → :ref:`faq_fan_ultra`
-* CPU fan not spinning → :ref:`faq_pwm_fan_ultra`
+* Fans not working (CPU fan or front fans) → :ref:`faq_fan_ultra`
 * Dashboard shows no data → :ref:`faq_dashboard_ultra`
 * Battery not detected or not charging → :ref:`faq_battery_ultra`
 * Device does not power off after shutdown → :ref:`faq_power_off_ultra`
@@ -62,9 +61,20 @@ Systems that passed testing on the Raspberry Pi 5:
 Power Button
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. include:: ../pironman5/faq.rst
-   :start-after: start_faq_power_button
-   :end-before: end_faq_power_button
+
+.. start_faq_power_button
+
+The power button extends the original Raspberry Pi 5 power button and behaves similarly.
+
+* Briefly press: Power on / wake OLED / switch OLED pages.
+* Hold for 2 seconds: Safe shutdown (requires |link_safe_shutdown|).
+* Hold for 5 seconds: Force shutdown.
+
+.. image:: img/power_button.png
+    :width: 400
+    :align: center
+
+.. end_faq_power_button
 
 
 .. _faq_power_button_not_work_ultra:
@@ -126,26 +136,26 @@ PiPower 5 cuts the power only after the Raspberry Pi reports that it has shut do
 2. Cooling and Fans
 -------------------------------
 
-.. _faq_pwm_fan_ultra:
-
-CPU Fan Not Working?
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-.. include:: ../pironman5/faq.rst
-   :start-after: start_faq_pwm_fan
-   :end-before: end_faq_pwm_fan
-
-.. note::
-
-   The CPU turbo fan and the two front fans only have a control signal and no tachometer (speed) signal, so the system cannot read the fan speed. This is normal.
-
-
 .. _faq_fan_ultra:
 
 Fans Not Working?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-#. Confirm whether the temperature has reached the activation threshold. The fans are controlled by the system according to temperature and will not spin below the corresponding threshold. To confirm that they work, set the fans to **Always On** in the Dashboard and check again. You can also check the current state with:
+Pironman 5 Ultra has three PWM fans: one CPU turbo fan and two front RGB fans. All three are controlled by the Raspberry Pi system and follow the standard Raspberry Pi 5 temperature curve:
+
+* **Below 50°C**: off (0%)
+* **50°C and above**: low speed (30%)
+* **60°C and above**: medium speed (50%)
+* **67.5°C and above**: high speed (70%)
+* **75°C and above**: full speed (100%)
+
+#. Check whether the temperature has reached the activation threshold: the fans do not start below 50°C. Check the current CPU temperature with:
+
+   .. code-block:: shell
+
+      vcgencmd measure_temp
+
+   To confirm that the fans work, set them to **Always On** in the Dashboard, or check the current PWM state with:
 
    .. code-block:: shell
 
@@ -153,11 +163,26 @@ Fans Not Working?
 
 #. Make sure the service is running normally: ``sudo systemctl status pironman5.service``, and check the log ``cat /var/log/pironman5/pironman5.log`` for errors.
 
-#. If the RGB lighting works but the fans do not spin, the RGB data path is fine and the problem is in the fan power or PWM control signal. Check the fan power wires (red +5V / black GND).
-
-#. If the front fans do not spin, note that they are connected through the RGB module. Check that the adapter connector and the fan plugs are firmly seated.
+#. If the RGB lighting works but the fans do not spin, the RGB data path is fine and the problem is in the fan power or PWM signal. The front fans plug into the **RGB FANS** and **BOTTOM** connectors of the RGB module and the CPU fan into its **CPU FAN** connector, so check that every plug is firmly seated and that the fan power wires (red +5V / black GND) are intact.
 
 #. Note that the fans have only a control signal and no speed signal, so the system cannot read the fan speed. This is normal and does not indicate a fault.
+
+If you need to test the CPU fan by hand, you can drive the fan PWM pin directly:
+
+.. code-block:: shell
+
+   pinctrl FAN_PWM op dl   # fan on (low active)
+   pinctrl FAN_PWM op dh   # fan off (high active)
+   pinctrl FAN_PWM a0      # back to automatic mode
+
+The CPU fan thresholds can also be changed in ``/boot/firmware/config.txt``:
+
+.. code-block:: text
+
+   dtparam=cooling_fan=on
+   dtparam=fan_temp0=40000
+   dtparam=fan_temp0_hyst=10000
+   dtparam=fan_temp0_speed=125
 
 
 3. OLED and RGB
@@ -166,21 +191,88 @@ Fans Not Working?
 
 .. _faq_oled_ultra:
 
+
 OLED Screen Not Working?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. include:: ../pironman5/faq.rst
-   :start-after: start_faq_oled
-   :end-before: end_faq_oled
+
+.. start_faq_oled
+
+If the OLED screen is not displaying or displaying incorrectly, follow these troubleshooting steps:
+
+#. Ensure the FPC cable of the OLED screen is securely connected. 
+
+#. Confirm that the Raspberry Pi is running a supported operating system.
+
+   See |link_compatible_systems|.
+
+#. When the OLED screen is powered on for the first time, it may only display pixel blocks. You need to follow the instructions in |link_set_up_pironman5| to complete the configuration before it can display proper information.
+
+#. Use the following command to check if the OLED I2C address ``0x3C`` is detected:
+
+   .. code-block:: shell
+
+      sudo i2cdetect -y 1
+
+   * If the I2C address ``0x3C`` is detected, restart the Pironman 5 service:
+
+     .. code-block:: shell
+
+        sudo systemctl restart pironman5.service
+
+   * If the address is not detected, enable I2C:
+
+     .. code-block:: shell
+
+        sudo nano /boot/firmware/config.txt
+
+     Add:
+
+     .. code-block:: shell
+
+        dtparam=i2c_arm=on
+
+     Save the file and reboot the Raspberry Pi.
+
+#. If the issue still persists, please send us the following log file:
+
+   .. code-block:: shell
+
+      cat /var/log/pironman5/pironman5.log
+
+.. end_faq_oled
 
 .. _faq_rgb_ultra:
 
 RGB Lighting Not Working?
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. include:: ../pironman5/faq.rst
-   :start-after: start_faq_rgb
-   :end-before: end_faq_rgb
+#. Remember that the RGB module runs its own default breathing effect. If the light strip and the front fans light up as soon as the device is powered on, the hardware is fine and only the software configuration is missing.
+
+#. Check that the RGB light strip connector and both fan connectors are firmly seated on the RGB module, and that the module's FPC cable to the Raspberry Pi is fully inserted.
+
+#. Confirm that the service is running and check the log:
+
+   .. code-block:: shell
+
+      sudo systemctl status pironman5.service
+      cat /var/log/pironman5/pironman5.log
+
+#. Confirm that the RGB function is enabled:
+
+   .. code-block:: shell
+
+      sudo pironman5 -re true
+
+#. Confirm that the Raspberry Pi is running a supported operating system.
+
+   See |link_compatible_systems|.
+
+#. If the issue still persists, please send us the following log file:
+
+   .. code-block:: shell
+
+      cat /var/log/pironman5/pironman5.log
 
 
 .. _faq_customize_oled_ultra:
@@ -265,9 +357,7 @@ NVMe SSD Not Detected?
    .. image:: img/nvme_pip_leds.png
 
    * If the **PWR LED** is on but the **STA LED** is not blinking, the NVMe SSD is not recognized by the Raspberry Pi.
-   * If the **PWR LED** is off, short the "Force Enable" pins on the module. If the **PWR LED** lights up, it could indicate a loose FPC cable or an unsupported system configuration for NVMe.
 
-   .. image:: img/nvme_pip_j4.png
 
 #. If the SSD is installed in the second slot, remember that the second M.2 slot and the Raspberry Pi standard PCIe interface are **either/or**. If a PCIe HAT is connected, the MUX switches to the PCIe interface and the second M.2 slot is not available. See :ref:`nvme_pip_ultra`.
 
