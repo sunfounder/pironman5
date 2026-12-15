@@ -17,11 +17,9 @@ This chapter is a detailed description of all the components in Pironman 5 Ultra
     :maxdepth: 2
     
     pipower5
-    io_board
+    rgb_module
     hdmi_adapter
-    audio
     nvme_pip
     microsd_extender
-    cpu_cooler
     oled_screen
     fans

@@ -12,17 +12,22 @@ RGB Module
 The RGB module is located on the top of the case. It is an integrated module that provides the following functions:
 
 * **RGB light strip**: the light strip on the top of the case, using WS2812 addressable RGB LEDs.
-* **Fan adapter connector**: provides the connection for the front RGB fans.
+* **Fan connectors**: distribute the Raspberry Pi fan signal (power + PWM) to all three fans, and carry the LED data lines to the front RGB fans.
 * **OLED connector**: connects the OLED screen.
 * **I2C microcontroller**: an onboard microcontroller communicates with the Raspberry Pi over I2C and drives the LED effects.
 
-The Raspberry Pi communicates with the microcontroller on the RGB module over I2C. The microcontroller drives the WS2812 RGB LEDs to produce full-color effects. The RGB light strip and the two front RGB fans are controlled by the same module, so their lighting effects are synchronized.
+.. image:: img/hd_rgb_module.png
+   :width: 600
+   :align: center
+
+
+The Raspberry Pi communicates with the microcontroller on the RGB module over I2C. The microcontroller drives the WS2812 RGB LEDs to produce full-color effects. The lighting of the RGB light strip and of the two front RGB fans is driven by the same module, so their effects are synchronized. The fan **speed** is not controlled here: all three fans run from the Raspberry Pi fan signal.
 
 **Control Method**
 
 * The Raspberry Pi talks to the microcontroller on the RGB module over I2C.
 * The microcontroller drives the WS2812 RGB LEDs to produce full-color effects.
-* The RGB light strip and the RGB fans are controlled together for synchronized lighting.
+* The lighting of the RGB light strip and of the front RGB fans is driven together for synchronized effects.
 * The style, color, brightness and animation speed can be set on the Dashboard or with the CLI.
 
 .. note::
@@ -34,7 +39,7 @@ The Raspberry Pi communicates with the microcontroller on the RGB module over I2
 RGB LEDs
 -------------
 
-The module drives the top RGB light strip and the two front RGB fans. Users can turn them on or off, change the color, adjust the brightness, switch display modes, and set the speed of changes.
+The module drives the lighting of the top RGB light strip and of the two front RGB fans. Users can turn them on or off, change the color, adjust the brightness, switch display modes, and set the speed of changes.
 
 * To modify the on and off state of the RGB LEDs, use ``true`` to turn them on, or ``false`` to turn them off.
 
@@ -85,12 +90,36 @@ Each front RGB fan uses a 5-pin connector:
    "Yellow", "RGB_DIN (RGB data input)"
    "Green", "RGB_DATA_OUT (RGB data output, for daisy-chaining)"
 
-The fan has a built-in WS2812 RGB LED. The yellow and green pins carry the RGB lighting data, so several fans can be daisy-chained and controlled together by the RGB module.
+.. image:: img/hd_rgb_fan_ports.png
+   :width: 400
+   :align: center
+
+The fan has a built-in WS2812 RGB LED. The blue pin carries the PWM speed signal from the Raspberry Pi, and the yellow and green pins carry the RGB lighting data, so several fans can be daisy-chained with their lighting driven together by the RGB module.
+
+CPU Fan and Fan In
+---------------------------------
+
+The RGB module receives the fan signal from the Raspberry Pi and distributes it to the fans, so it carries these connectors:
+
+* **FAN IN**: a 4-pin input. A 4-pin cable runs from the Raspberry Pi 5 fan header (FG / GND / PWM / 5V) to this connector.
+* **CPU FAN**: a 4-pin output for the CPU turbo fan.
+* **RGB FANS** and **BOTTOM**: 5-pin outputs for the two front RGB fans, carrying the same PWM signal plus the two LED data lines.
+
+**All three fans are speed-controlled by the Raspberry Pi system**, from the single PWM signal that leaves the Pi fan header. The RGB module only passes the power and the PWM signal through and adds the data path for the WS2812 LEDs; it does not control the fan speed itself. See :ref:`fan_ultra` for the temperature curve.
+
+.. image:: img/hd_rgb_cpu_fan.png
+   :width: 400
+   :align: center
+
 
 OLED Screen Connector
 ----------------------------
 
 The OLED screen connector, with an I2C address of ``0x3C``, is located on the RGB module.
+
+.. image:: img/hd_rgb_oled_pins.png
+   :width: 400
+   :align: center
 
 If the OLED screen is not displaying or displaying incorrectly, you can follow these steps to troubleshoot the issue:
 

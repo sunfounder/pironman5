@@ -7,9 +7,11 @@
 OLED Screen
 ===================
 
-.. image:: img/oled_screen.png
-    :width: 400
-    
+.. image:: img/hd_oled_front.png
+    :width: 300
+
+.. image:: img/hd_oled_back.png
+    :width: 300
 
 * **Size**: 0.96''
 * **Material**: PM OLED
@@ -26,3 +28,27 @@ OLED Screen
 * **Communication Method**: IIC/SPI/Parallel
 * **Connection Method**: 0.5mm pitch plug-in type FPC
 
+Display Content Settings
+--------------------------
+
+After the OLED is installed and the Raspberry Pi restarts, the screen lights up automatically. It has several pages that show different information, including ``mix``, ``performance``, ``ips``, ``disk``, ``battery``, ``input`` and ``rpi_power``.
+
+Press the power button once to wake the screen and switch to the next page, and double-click to return to the previous page.
+
+You can change which pages are shown and in what order with:
+
+.. code-block:: shell
+
+  sudo pironman5 -op
+
+For example, to show only the ``battery``, ``mix`` and ``rpi_power`` pages in that order:
+
+.. code-block:: shell
+
+  sudo pironman5 -op battery,mix,rpi_power
+
+Because a static image displayed for a long time can leave a permanent mark on the panel (burn-in), the screen turns off automatically after a while. To set how long the screen stays on:
+
+.. code-block:: shell
+
+  sudo pironman5 -os 20

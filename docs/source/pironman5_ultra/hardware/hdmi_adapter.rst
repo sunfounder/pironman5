@@ -7,9 +7,13 @@
 HDMI Adapter Board
 ==========================================
 
-.. image:: img/hdmi_adapter.jpeg
 
 The HDMI adapter board is located on the front of the case and integrates several functions:
+
+.. image:: img/hd_hdmi_front.png
+   :width: 600
+   :align: center
+
 
 * **HDMI splitter**: splits the audio signal out of the **HDMI0** signal.
 * **Audio mode jumper**: selects ``Auto`` or ``ON``.
@@ -25,7 +29,35 @@ The HDMI adapter board is located on the front of the case and integrates severa
 
 The board routes the HDMI ports to the same side as the Raspberry Pi USB ports for convenient cable management. The audio is split from HDMI0 and the output mode is controlled intelligently by the jumper and detection circuit.
 
-**1220 RTC Battery Holder**
+Stereo speakers
+-----------------------
+
+Pironman 5 Ultra has built-in **4Ω 3W stereo speakers** and a **3.5mm headphone jack**. The audio signal is taken from the **HDMI0** interface and amplified by the amplifier on the HDMI adapter board.
+
+.. image:: img/hd_hdmi_back.png
+   :width: 600
+   :align: center
+
+The output mode can be set on the Dashboard (Settings → Speaker Mode) or with the ``pironman5`` command:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 60
+
+   * - Mode
+     - Description
+   * - Auto (default)
+     - Switches automatically. When a monitor is plugged into HDMI0 or headphones are inserted, the speaker output is turned off and audio is played through the external device.
+   * - ON
+     - The speakers stay on regardless of whether an external device is connected.
+
+.. note::
+
+   The speakers are mounted on the HDMI adapter board. If you are not using external audio, leave the mode at **Auto** so that the speakers turn off automatically when a monitor is connected to HDMI0.
+
+
+1220 RTC Battery Holder
+------------------------------
 
 A 1220 RTC battery holder is incorporated for convenient installation of an RTC battery. It connects to the Raspberry Pi's RTC interface via an SH1.0 2P reverse cable.
 

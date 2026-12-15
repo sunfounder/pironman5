@@ -6,20 +6,24 @@
 
 .. _nvme_pip_ultra:
 
-Dual NVMe PIP Expansion Module
+Dual NVMe PIP
 ==================================
 
-The dual NVMe PIP expansion module provides NVMe storage expansion and PCIe external capability, and supports up to **2 PCIe devices**:
+The dual NVMe PIP provides NVMe storage expansion and PCIe external capability, and supports up to **2 PCIe devices**:
 
-* **Interface 1 (fixed)**: M.2 M-key interface, supports 1 NVMe SSD (PCIe Gen 2 x1).
-* **Interface 2 (either/or)**: the Raspberry Pi 5 standard PCIe interface **or** an M.2 M-key interface.
+.. image:: img/hd_dual_nvme_pip.png
+   :width: 600
+   :align: center
+
+
+
+* **M.2 slot 1 (fixed)**: M.2 M-key interface, supports 1 NVMe SSD (PCIe Gen 2 x1).
+* **M.2 slot 2 / standard PCIe (either/or)**: the Raspberry Pi 5 standard PCIe interface **or** an M.2 M-key interface.
 
     * **M.2**: supports 1 NVMe SSD (PCIe Gen 2 x1).
     * **Raspberry Pi standard PCIe**: comes with an external ribbon cable, and can connect other PCIe HATs such as the AI HAT+ and AI HAT+ 2.
 
-The two options are selected by an onboard switch chip (MUX), which is switched automatically by the Raspberry Pi **PCIe DET** pin.
-
-.. image:: img/nvme_pip.png
+The two options on slot 2 are selected by an onboard switch chip (MUX), which is switched automatically by the Raspberry Pi **PCIe DET** pin.
 
 * The board connects to the Raspberry Pi 5 PCIe interface through a PCIe ribbon cable.
 * **STA**: a Status LED indicator.
@@ -37,37 +41,51 @@ PCIe Channel Structure
                ├─ Output A → M.2 slot 2 (NVMe SSD 2)
                └─ Output B → Raspberry Pi standard PCIe interface
 
-Interface Switching
------------------------
+M.2 slot 1 is always available. **M.2 slot 2** and the **Raspberry Pi standard PCIe connector** share the second port through the MUX, so you can use one or the other, never both at the same time.
+
+.. note::
+
+   Both M.2 slots run at PCIe Gen 2 x1, the same link width as the Raspberry Pi 5 PCIe port.
+
+Interface Switching and Combinations
+---------------------------------------
 
 .. list-table::
    :header-rows: 1
-   :widths: 40 60
+   :widths: 34 12 54
 
-   * - Scenario
-     - Switching method
-   * - A Raspberry Pi standard PCIe HAT is connected (such as the AI HAT+ / AI HAT+ 2)
-     - **Automatic**: the Raspberry Pi PCIe DET pin detects a high level and forces the switch to the PCIe interface.
-   * - No PCIe HAT is connected
-     - **Automatic**: DET is low, so it defaults to the M.2 interface.
-   * - A non-Raspberry-Pi-standard PCIe device is used (no DET high-level signal)
-     - **Manual**: disconnect the onboard DET detection pad jumper, and use the 3P pad jumper to select the PCIe or M.2 interface manually.
+   * - Situation
+     - Mode
+     - What happens
+   * - A Raspberry Pi standard PCIe HAT is installed (AI HAT+ / AI HAT+ 2)
+     - Auto
+     - The Raspberry Pi **PCIe DET** pin goes high and forces the MUX to the standard PCIe connector.
+   * - No PCIe HAT is installed
+     - Auto
+     - DET is low, so the MUX stays on M.2 slot 2. This is the default.
+   * - A PCIe device that is not Raspberry Pi standard (no DET signal)
+     - Manual
+     - Disconnect the onboard DET detection pad jumper, then use the 3P pad jumper to select PCIe or M.2 by hand.
 
-Optional Combinations
--------------------------
+The supported combinations are therefore:
 
 .. list-table::
    :header-rows: 1
-   :widths: 25 60
+   :widths: 22 24 54
 
-   * - Combination
-     - Description
-   * - Dual M.2 (default)
-     - Interface 1 M.2 + Interface 2 M.2 (two NVMe SSDs, MUX defaults to M.2).
-   * - M.2 + PCIe HAT
-     - Interface 1 M.2 + Interface 2 Raspberry Pi standard PCIe HAT (switched automatically by DET when connected).
+   * - M.2 slot 1
+     - Second port (MUX)
+     - Typical use
+   * - M.2 SSD
+     - M.2 SSD
+     - Two NVMe SSDs. This is the default, with the MUX on M.2.
+   * - M.2 SSD
+     - Raspberry Pi standard PCIe HAT
+     - One NVMe SSD plus an AI HAT+ or AI HAT+ 2, switched automatically by DET.
 
-When using a PCIe HAT, make sure the ribbon cable is connected correctly and configure the Raspberry Pi PCIe parameters according to the requirements of the HAT.
+.. note::
+
+   When a PCIe HAT is used, make sure the ribbon cable is connected correctly, and configure the Raspberry Pi PCIe parameters according to the requirements of the HAT.
 
 About the Model
 ---------------------------

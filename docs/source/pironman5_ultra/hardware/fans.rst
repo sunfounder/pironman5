@@ -16,7 +16,7 @@ Pironman 5 Ultra has **three PWM fans**, all driven by the Raspberry Pi system:
 
 .. note::
 
-   The fans only have a control signal and no tachometer (speed) signal, so the system cannot read the fan speed. This is normal and does not indicate a fault.
+   None of the fans has a tachometer (speed) signal, so the system cannot read the fan speed. This is normal and does not indicate a fault. The Temperature card on the Dashboard may show ``0 RPM`` for the CPU fan.
 
 **Airflow**
 
@@ -25,60 +25,75 @@ The two front RGB fans draw cool air in through the front panel, and the warm ai
 .. image:: ../img/p5_ultra_air.jpg
     :width: 600
 
-PWM Fan Gears
---------------------
-
-The Raspberry Pi drives the PWM fans in one of several gears. The gear sets the CPU temperature at which the fans start:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 30
-
-   * - Gear
-     - Fans start at
-   * - Quiet
-     - 70°C
-   * - Balanced
-     - 67.5°C
-   * - Cool
-     - 60°C
-   * - Performance
-     - 50°C
-   * - Always On
-     - Always on
-
-The lower the starting temperature, the earlier the fans spin up, so the system runs cooler but louder.
-
 Front RGB Fan
 -------------------
 
-.. image:: img/size_fan.png
+The two front fans are **4010 axial fans** with a built-in WS2812 RGB LED and a 5-pin connector.
 
-* **External dimension**: 40 x 40 x 10 mm
-* **Rated Input power**: 5V / 0.1A
-* **Rated Speed**: 3500 ± 10% RPM
-* **Maximum Air Flow**: 2.46 CFM
-* **Max. Air Pressure**: 0.62 mm-H2O
-* **Acoustic Sound**: 22.31 dBA
-* **Operating Temperature**: -10°C ~ +70°C
-* **Storage Temperature**: -30°C ~ +85°C
+.. image:: img/hd_rgb_fan_dimension.png
+    :width: 640
+    :align: center
 
-The two front RGB fans are connected through the RGB module. Check that the adapter connector and the fan plug are firmly seated.
+.. list-table:: Front RGB Fan Specifications
+   :widths: 38 62
+
+   * - External dimension
+     - 40 x 40 x 10 mm
+   * - Rated voltage
+     - DC 5 V (operating range 3.5 - 5 V)
+   * - Rated current
+     - 0.115 A (max 0.19 A)
+   * - Rated power
+     - 0.5 W (max 0.7 W)
+   * - Rated speed
+     - 4000 ± 10% RPM
+   * - Maximum air flow
+     - 3.68 CFM (min 3.42)
+   * - Maximum static pressure
+     - 1.54 mm-H2O (min 1.37)
+   * - Noise level
+     - 22 dBA (max 25)
+   * - Bearing
+     - Long-life sleeve (hydraulic)
+   * - Lead wire
+     - UL1571 AWG 30, 90 ± 5 mm, 1.5-5P connector
+   * - PWM input frequency
+     - 15 - 30 kHz
+   * - Operating temperature
+     - -10°C to +60°C
+   * - Storage temperature
+     - -20°C to +70°C
+   * - Life expectancy
+     - 30,000 hours at 25°C
+
+At 5 V the fan turns at 4000 RPM at 100% PWM duty, and stops at 0% duty. The speed follows the PWM duty cycle at roughly 25% → 800 RPM, 50% → 2000 RPM and 75% → 3000 RPM.
+
+The two front RGB fans plug into the **RGB FANS** and **BOTTOM** connectors on the RGB module. The module only passes the power and the PWM signal through, so their speed is controlled by the Raspberry Pi system in the same way as the CPU fan. Check that the fan plugs are firmly seated.
 
 The RGB lighting of the front fans is controlled together with the top RGB light strip. See :ref:`rgb_module_ultra` for details.
 
 CPU Turbo Fan
 ------------------
 
-The CPU turbo fan is managed by the Raspberry Pi system. In the default gear its speed ramps as the temperature rises:
+Pironman 5 Ultra cools the Raspberry Pi 5 with an **aluminum heatsink** combined with a **3010 blower (turbo) fan**. The fan plugs into the **CPU FAN** connector on the RGB module, which carries the Raspberry Pi 5 fan signal, and it follows the standard Raspberry Pi 5 temperature curve:
 
-* **Below 50°C**: Fan remains off (0% speed).  
-* **At 50°C**: Fan operates at low speed (30% speed).  
-* **At 60°C**: Fan increases to medium speed (50% speed).  
-* **At 67.5°C**: Fan ramps up to high speed (70% speed).  
-* **At 75°C and above**: Fan operates at full speed (100% speed).  
+* **Below 50°C**: fan off (0% speed).
+* **At 50°C**: low speed (30% speed).
+* **At 60°C**: medium speed (50% speed).
+* **At 67.5°C**: high speed (70% speed).
+* **At 75°C and above**: full speed (100% speed).
 
-This temperature-to-speed control includes a 5°C hysteresis to prevent frequent speed changes.
+The temperature-to-speed control uses a 5°C hysteresis to prevent frequent speed changes.
+
+.. image:: img/hd_cpu_fan.png
+    :width: 400
+    :align: center
+
+.. warning::
+
+   * Do not touch the blades while the fan is running, and do not let the power wires wrap around the fan.
+   * Do not block or hold the fan still for a long time. The heat generated can burn the fan out.
+   * When assembling the cooler, pay attention to the noise caused by resonance or vibration.
 
 To check the fan's current state:
 

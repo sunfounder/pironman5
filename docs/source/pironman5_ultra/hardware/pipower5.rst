@@ -9,7 +9,11 @@
 PiPower 5 and Battery
 =========================
 
-Pironman 5 Ultra integrates the **PiPower 5** module, which provides uninterruptible power for the Raspberry Pi 5. For the complete hardware description of the PiPower 5 module itself, please refer to the `PiPower 5 documentation <https://docs.sunfounder.com/projects/pipower5/en/latest/>`_.
+Pironman 5 Ultra integrates the **PiPower 5** module, which provides uninterruptible power for the Raspberry Pi 5. For the complete hardware description of the PiPower 5 module itself, please refer to the `PiPower 5 documentation <https://docs.sunfounder.com/projects/pipower5/en/latest/pipower_hat.html>`_.
+
+.. image:: img/hd_pipower5.png
+   :width: 500
+   :align: center
 
 .. note::
 
@@ -32,6 +36,10 @@ Battery
 * **Type**: 2-cell Li-ion
 * **Connector**: VH3.96-2P
 
+.. image:: img/hd_pipower5_battery.png
+   :width: 500
+   :align: center
+
 The battery is installed on the side acrylic panel. When external power is disconnected, the battery keeps the Raspberry Pi running and PiPower 5 can shut it down safely.
 
 .. warning::
@@ -42,6 +50,10 @@ Charge Select
 -------------------
 
 Charging power is configured with the **Charge SEL** DIP switch (switches 1 and 2). Both switches are OFF by default, which means 5W.
+
+.. image:: img/hd_pipower5_charge_select.png
+   :width: 500
+   :align: center
 
 .. csv-table:: Charging Power Settings
    :header: "Switch 1", "Switch 2", "Charging Power"
@@ -67,19 +79,30 @@ We recommend calculating the power needed by the Raspberry Pi as 20W, or even 25
 Default On
 ---------------
 
-PiPower 5 is set to **Default On** by default, which means the device powers on automatically as soon as external power is connected. This setting only controls the automatic power-on: because Pironman 5 Ultra has a built-in battery, you can always turn the device on by pressing the power button, with or without an external power supply. If you do not want the automatic power-on behavior, move the **Default On** jumper cap from ON to OFF.
+PiPower 5 is set to **Default On** by default, which means the device powers on automatically as soon as external power is connected.
+
+.. image:: img/hd_pipower5_default_on.png
+   :width: 500
+   :align: center
+
+This setting only controls the automatic power-on: because Pironman 5 Ultra has a built-in battery, you can always turn the device on by pressing the power button, with or without an external power supply. If you do not want the automatic power-on behavior, move the **Default On** jumper cap from ON to OFF.
 
 Power Button
 -----------------
 
-* **Short press**: Power on, or wake the OLED screen.
-* **Hold for 2 seconds**: Shut down the Raspberry Pi safely.
-* **Keep holding to 5 seconds**: Cut the power immediately (hard shutdown).
+* **Short press**: Power on when the device is off, or wake the OLED screen when it is running.
+* **Press and hold for 2 seconds**: Shut down the Raspberry Pi safely; PiPower 5 cuts the power afterwards.
+* **Press and hold for 5 seconds**: Cut the power immediately (hard shutdown).
+
+.. image:: img/hd_pipower5_power_button.png
+   :width: 500
+   :align: center
+
 
 Shutdown Behaviour
 -----------------------
 
-PiPower 5 relies on the Raspberry Pi shutdown state to control the power output. Configure the Raspberry Pi as described in :ref:`safe_shutdown_ultra` so that PiPower 5 can cut the power automatically after the Raspberry Pi shuts down.
+PiPower 5 relies on the Raspberry Pi shutdown state to control the power output. Configure the Raspberry Pi as described in :ref:`the power-off configuration <safe_shutdown_ultra>` so that PiPower 5 can cut the power automatically after the Raspberry Pi shuts down.
 
 PiPower 5 supports these shutdown methods:
 
