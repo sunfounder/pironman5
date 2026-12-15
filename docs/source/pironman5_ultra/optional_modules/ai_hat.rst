@@ -17,6 +17,12 @@ Pironman 5 Ultra supports standard HAT-size HATs (such as the AI HAT series). Pl
 * Plugs directly onto the PiPower 5 module (Raspberry Pi 40-pin GPIO header)
 * Requires standoffs of a suitable height (not included)
 
+
+.. image:: img/ultra_add_aihat.png
+   :width: 600
+   :align: center
+
+
 To connect a Raspberry Pi standard PCIe HAT (such as the AI HAT+ / AI HAT+ 2), the **DET** pin switches the PCIe interface automatically when it is connected. See :ref:`nvme_pip_ultra`.
 
 **Running LLMs with the AI HAT+ 2 (Hailo-10H)**
