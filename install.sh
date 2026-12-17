@@ -63,6 +63,7 @@ INSTALL_PLUGIN=""
 NO_AUTOLOGIN=false
 SKIP_HISTORY_MIGRATION=false
 PIPOWER5_BRANCH_ARG=""
+PM_AUTO_BRANCH_ARG=""
 BRANCH_OVERRIDE=""
 # USE_CN_MIRROR already pre-scanned above (before framework download)
 while [ $# -gt 0 ]; do
@@ -77,6 +78,7 @@ while [ $# -gt 0 ]; do
         --variant) shift; ARG_VARIANT="$1" ;;
         --plugin) shift; INSTALL_PLUGIN="$1"; INSTALL_PIPOWER5=true; INSTALL_PLUGIN="pipower5" ;;
         --pipower5-branch) shift; PIPOWER5_BRANCH_ARG="$1" ;;
+        --pm-auto-branch) shift; PM_AUTO_BRANCH_ARG="$1" ;;
         --pironman5-branch) shift; BRANCH_OVERRIDE="$1" ;;
     esac
     shift
@@ -241,7 +243,7 @@ if [ -n "$BRANCH_OVERRIDE" ]; then
     _fetch_version "$branch"
 fi
 
-PM_AUTO_BRANCH="v2"
+PM_AUTO_BRANCH="${PM_AUTO_BRANCH_ARG:-v2}"
 DASHBOARD_BRANCH="v2"
 SF_RPI_STATUS_BRANCH="main"
 
