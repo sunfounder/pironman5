@@ -118,7 +118,7 @@ def main():
         pipower5_cli.add_subcommands(subparsers)
         firmware_parser = subparsers.add_parser(
             "firmware",
-            help="PiPower 5 MCU firmware: version, list, update, factory",
+            help="PiPower 5 MCU firmware: version, list, update, recover, reset, factory",
             add_help=False,
         )
         firmware_parser.add_argument("firmware_args", nargs=argparse.REMAINDER)
