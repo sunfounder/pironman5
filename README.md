@@ -183,3 +183,19 @@ website:
 
 E-mail:
     service@sunfounder.com
+
+## Install fixes (ultra test branch)
+
+- The PiPower 5 driver is now installed from the prebuilt module and overlay for
+  the running kernel (pipower5 release assets, `scripts/install_pipower5_driver.sh`)
+  when one exists; only otherwise does it build from source. This also covers
+  Raspberry Pi OS Bookworm 32-bit on a Pi 5, where the 64-bit kernel headers
+  cannot be installed (`linux-headers-...:arm64` needs `gcc-12:arm64` on an armhf
+  userland). The source fallback adds the arm64 architecture, runs `apt-get update`
+  and retries the header install.
+- Newer sudo (1.9.17p2-6 and later) no longer keeps `/usr/local/bin` in
+  `secure_path`, so `sudo pironman5` / `sudo pipower5` returned command not found.
+  The installer now also links both CLIs into `/usr/bin`, the CLI calls sudo with
+  its absolute path, and uninstall removes both symlinks.
+- `--pm-auto-branch <branch>` overrides the pm_auto branch (default `v2`), for
+  testing a fix branch without merging it.
