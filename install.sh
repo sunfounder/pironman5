@@ -572,10 +572,9 @@ fi
 
     TITLE "Install PiPower5 build dependencies"
     RUN "apt-get install -y dkms 2>&1 || { printf 'Types: deb\nURIs: http://deb.debian.org/debian/\nSuites: trixie trixie-updates\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp\n' > /etc/apt/sources.list.d/debian-trixie.sources && apt-get update && apt-get install -y dkms 2>&1; }" "Install DKMS"
-    RUN "if grep -q 'ID=ubuntu' /etc/os-release 2>/dev/null; then apt-get install -y linux-headers-raspi linux-headers-\$(uname -r); elif apt-get install -y linux-headers-\$(uname -r); then true; elif [ \"\$(uname -m)\" = aarch64 ] && [ \"\$(dpkg --print-architecture)\" != arm64 ]; then echo '64-bit kernel on a 32-bit userland: adding the arm64 architecture for the kernel headers'; dpkg --add-architecture arm64 && apt-get update && apt-get install -y linux-headers-\$(uname -r); else false; fi" "Install kernel headers"
 
     TITLE "Build and install PiPower5 kernel driver"
-    RUN "cd ${PIPOWER5_SRC}/driver && make clean && make module && make dkms_install && make dtbo && make install-overlay && modprobe pipower5 || true" "Build and install pipower5.ko"
+    RUN "bash ${APP_SRC}/scripts/install_pipower5_driver.sh '${PIPOWER5_SRC}'" "Install PiPower5 kernel driver (prebuilt if available)"
 
     TITLE "Install PiPower5 Python package"
     RUN "${VENV_PIP} install git+${GIT_REPO}pipower5.git@${PIPOWER5_BRANCH}" "Install pipower5"

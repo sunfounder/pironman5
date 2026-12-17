@@ -186,11 +186,13 @@ E-mail:
 
 ## Install fixes (ultra test branch)
 
-- Raspberry Pi OS Bookworm 32-bit on a Pi 5 runs a 64-bit kernel: the
-  `linux-headers-$(uname -r)` package is arm64 and its `gcc-12:arm64` dependency
-  cannot be installed on the armhf userland. When the header install fails on an
-  armhf userland with an aarch64 kernel, the installer now adds the arm64
-  architecture, runs `apt-get update` and retries.
+- The PiPower 5 driver is now installed from the prebuilt module and overlay for
+  the running kernel (pipower5 release assets, `scripts/install_pipower5_driver.sh`)
+  when one exists; only otherwise does it build from source. This also covers
+  Raspberry Pi OS Bookworm 32-bit on a Pi 5, where the 64-bit kernel headers
+  cannot be installed (`linux-headers-...:arm64` needs `gcc-12:arm64` on an armhf
+  userland). The source fallback adds the arm64 architecture, runs `apt-get update`
+  and retries the header install.
 - Newer sudo (1.9.17p2-6 and later) no longer keeps `/usr/local/bin` in
   `secure_path`, so `sudo pironman5` / `sudo pipower5` returned command not found.
   The installer now also links both CLIs into `/usr/bin`, the CLI calls sudo with
