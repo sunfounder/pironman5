@@ -398,7 +398,7 @@ fi
 
         TITLE "Build and install kernel driver"
         RUN "apt-get install -y dkms 2>&1 || { printf 'Types: deb\nURIs: http://deb.debian.org/debian/\nSuites: trixie trixie-updates\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp\n' > /etc/apt/sources.list.d/debian-trixie.sources && apt-get update && apt-get install -y dkms 2>&1; }" "Install DKMS"
-        RUN "if grep -q 'ID=ubuntu' /etc/os-release 2>/dev/null; then apt-get install -y linux-headers-raspi linux-headers-\$(uname -r); else apt-get install -y linux-headers-\$(uname -r); fi" "Install kernel headers"
+        RUN "if grep -q 'ID=ubuntu' /etc/os-release 2>/dev/null; then apt-get install -y linux-headers-raspi linux-headers-\$(uname -r); elif apt-get install -y linux-headers-\$(uname -r); then true; elif [ \"\$(uname -m)\" = aarch64 ] && [ \"\$(dpkg --print-architecture)\" != arm64 ]; then echo '64-bit kernel on a 32-bit userland: adding the arm64 architecture for the kernel headers'; dpkg --add-architecture arm64 && apt-get update && apt-get install -y linux-headers-\$(uname -r); else false; fi" "Install kernel headers"
         RUN "cd ${PIPOWER5_SRC}/driver && make clean && make module && make dkms_install && make dtbo && modprobe pipower5 || true" "Build and install pipower5.ko"
 
         if [ -f "${VENV_PIP}" ]; then
@@ -411,6 +411,7 @@ fi
 
             TITLE "Create symlinks"
             RUN "ln -sf /opt/${APP_NAME}/venv/bin/pipower5 /usr/local/bin/pipower5" "Create pipower5 symlink"
+RUN "ln -sf /opt/${APP_NAME}/venv/bin/pipower5 /usr/bin/pipower5" "Create pipower5 symlink in /usr/bin"
         fi
 
         TITLE "Setup PiPower5 groups"
@@ -571,7 +572,7 @@ fi
 
     TITLE "Install PiPower5 build dependencies"
     RUN "apt-get install -y dkms 2>&1 || { printf 'Types: deb\nURIs: http://deb.debian.org/debian/\nSuites: trixie trixie-updates\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp\n' > /etc/apt/sources.list.d/debian-trixie.sources && apt-get update && apt-get install -y dkms 2>&1; }" "Install DKMS"
-    RUN "if grep -q 'ID=ubuntu' /etc/os-release 2>/dev/null; then apt-get install -y linux-headers-raspi linux-headers-\$(uname -r); else apt-get install -y linux-headers-\$(uname -r); fi" "Install kernel headers"
+    RUN "if grep -q 'ID=ubuntu' /etc/os-release 2>/dev/null; then apt-get install -y linux-headers-raspi linux-headers-\$(uname -r); elif apt-get install -y linux-headers-\$(uname -r); then true; elif [ \"\$(uname -m)\" = aarch64 ] && [ \"\$(dpkg --print-architecture)\" != arm64 ]; then echo '64-bit kernel on a 32-bit userland: adding the arm64 architecture for the kernel headers'; dpkg --add-architecture arm64 && apt-get update && apt-get install -y linux-headers-\$(uname -r); else false; fi" "Install kernel headers"
 
     TITLE "Build and install PiPower5 kernel driver"
     RUN "cd ${PIPOWER5_SRC}/driver && make clean && make module && make dkms_install && make dtbo && make install-overlay && modprobe pipower5 || true" "Build and install pipower5.ko"
@@ -579,6 +580,7 @@ fi
     TITLE "Install PiPower5 Python package"
     RUN "${VENV_PIP} install git+${GIT_REPO}pipower5.git@${PIPOWER5_BRANCH}" "Install pipower5"
     RUN "ln -sf /opt/${APP_NAME}/venv/bin/pipower5 /usr/local/bin/pipower5" "Create pipower5 symlink"
+RUN "ln -sf /opt/${APP_NAME}/venv/bin/pipower5 /usr/bin/pipower5" "Create pipower5 symlink in /usr/bin"
 
     if [ "$IS_CONTAINER" = false ]; then
         TITLE "Setup PiPower5 udev rules"
@@ -594,6 +596,7 @@ fi
 # --- Symlinks ---
 TITLE "Create symlinks"
 RUN "ln -sf /opt/${APP_NAME}/venv/bin/${APP_NAME} ${APP_BIN}" "Create ${APP_NAME} symlink"
+RUN "ln -sf /opt/${APP_NAME}/venv/bin/${APP_NAME} /usr/bin/${APP_NAME}" "Create ${APP_NAME} symlink in /usr/bin"
 
 # --- Shell completion ---
 TITLE "Setup shell completion"

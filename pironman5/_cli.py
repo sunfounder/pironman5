@@ -41,6 +41,12 @@ def update_config_file(config, config_path):
     with open(config_path, 'w') as f:
         json.dump(current, f, indent=4)
 
+def _cli_path():
+    """Absolute path of this CLI: sudo's secure_path may not include /usr/local/bin."""
+    import shutil
+    return shutil.which(APP_NAME) or os.path.abspath(sys.argv[0])
+
+
 def main():
     global AVAILABLE_PAGES, AVAILABLE_EMAIL_MODES
 
@@ -715,7 +721,7 @@ def main():
     if args.subcommand == 'uninstall':
         if os.geteuid() != 0:
             print("Requesting root privileges...")
-            os.execvp('sudo', ['sudo', APP_NAME] + sys.argv[1:])
+            os.execvp('sudo', ['sudo', _cli_path()] + sys.argv[1:])
             sys.exit(0)
 
         def _confirm(prompt):
@@ -741,9 +747,9 @@ def main():
             os.system('systemctl daemon-reload')
 
         print("Removing symlinks...")
-        symlink_path = f"/usr/local/bin/{APP_NAME}"
-        if os.path.exists(symlink_path):
-            os.remove(symlink_path)
+        for symlink_path in (f"/usr/local/bin/{APP_NAME}", f"/usr/bin/{APP_NAME}"):
+            if os.path.exists(symlink_path) or os.path.islink(symlink_path):
+                os.remove(symlink_path)
 
         print("Removing user and group...")
         os.system(f"userdel {APP_USER} 2>/dev/null")
@@ -909,7 +915,7 @@ def main():
     if args.subcommand == 'doctor':
         if args.fix and os.geteuid() != 0:
             print("Requesting root privileges to apply the fixes...")
-            os.execvp('sudo', ['sudo', APP_NAME] + sys.argv[1:])
+            os.execvp('sudo', ['sudo', _cli_path()] + sys.argv[1:])
             sys.exit(0)
         sys.exit(run_doctor(fix=args.fix, as_json=args.json))
 
