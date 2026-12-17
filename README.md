@@ -183,3 +183,17 @@ website:
 
 E-mail:
     service@sunfounder.com
+
+## Install fixes (ultra test branch)
+
+- Raspberry Pi OS Bookworm 32-bit on a Pi 5 runs a 64-bit kernel: the
+  `linux-headers-$(uname -r)` package is arm64 and its `gcc-12:arm64` dependency
+  cannot be installed on the armhf userland. When the header install fails on an
+  armhf userland with an aarch64 kernel, the installer now adds the arm64
+  architecture, runs `apt-get update` and retries.
+- Newer sudo (1.9.17p2-6 and later) no longer keeps `/usr/local/bin` in
+  `secure_path`, so `sudo pironman5` / `sudo pipower5` returned command not found.
+  The installer now also links both CLIs into `/usr/bin`, the CLI calls sudo with
+  its absolute path, and uninstall removes both symlinks.
+- `--pm-auto-branch <branch>` overrides the pm_auto branch (default `v2`), for
+  testing a fix branch without merging it.
