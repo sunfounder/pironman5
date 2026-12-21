@@ -259,6 +259,11 @@ def main():
     if args.remove_dashboard:
         print("Remove Dashboard")
         os.system(f'{PIP_PATH} uninstall pm_dashboard -y')
+        try:
+            os.makedirs(APP_HOME, exist_ok=True)
+            open(os.path.join(APP_HOME, '.no_dashboard'), 'w').close()
+        except Exception:
+            pass
         while True:
             yesno = input("Do you want to uninstall influxdb? (y/n) ")
             if yesno.lower() == 'y':

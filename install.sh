@@ -213,6 +213,12 @@ APP_USER="${APP_NAME}"
 APP_BIN="/usr/local/bin/${APP_NAME}"
 APP_SRC="${HOME}/.${APP_NAME}-src"
 
+# Remember a previous --no-dashboard choice across installs and updates
+# (same idea as the .variant file).
+if [ -f /opt/${APP_NAME}/.no_dashboard ]; then
+    NO_DASHBOARD=true
+fi
+
 # Source base URLs — switch to Gitee mirror with --cn
 # Note: Gitee raw URL format differs from GitHub: needs a /raw/ segment.
 if [ "$USE_CN_MIRROR" = true ]; then
@@ -691,6 +697,9 @@ fi
 TITLE "Write product variant"
 RUN "mkdir -p /opt/${APP_NAME}" "Ensure work directory exists"
 RUN "echo -n '${variant}' > /opt/${APP_NAME}/.variant" "Write variant identifier"
+if [ "$NO_DASHBOARD" = true ]; then
+    RUN "touch /opt/${APP_NAME}/.no_dashboard" "Remember the no-dashboard choice"
+fi
 if [ "$INSTALL_PIPOWER5" = true ]; then
     RUN "echo -n 'pipower5' > /opt/${APP_NAME}/.custom_module" "Write custom module"
 fi
