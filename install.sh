@@ -588,11 +588,14 @@ fi
         RUN "git clone -b ${PIPOWER5_BRANCH} ${GIT_REPO}pipower5.git ${PIPOWER5_SRC}" "Clone PiPower5 source"
     fi
 
-    TITLE "Install PiPower5 build dependencies"
+    # The kernel driver and its device tree overlay live on the host: a
+    # container image only carries the Python package and the CLI.
+    if [ "$IS_CONTAINER" = false ]; then
+    TITLE "Install PiPower5 build dependencies and kernel driver"
     RUN "apt-get install -y dkms 2>&1 || { printf 'Types: deb\nURIs: http://deb.debian.org/debian/\nSuites: trixie trixie-updates\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp\n' > /etc/apt/sources.list.d/debian-trixie.sources && apt-get update && apt-get install -y dkms 2>&1; }" "Install DKMS"
 
-    TITLE "Build and install PiPower5 kernel driver"
     RUN "bash ${APP_SRC}/scripts/install_pipower5_driver.sh '${PIPOWER5_SRC}'" "Install PiPower5 kernel driver (prebuilt if available)"
+    fi
 
     TITLE "Install PiPower5 Python package"
     RUN "${VENV_PIP} install git+${GIT_REPO}pipower5.git@${PIPOWER5_BRANCH}" "Install pipower5"
