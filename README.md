@@ -35,6 +35,15 @@ To install PiPower5 as a plugin alongside Pironman 5, append `--pipower5`:
 curl -sSL "https://raw.githubusercontent.com/sunfounder/pironman5/v1/install.sh" | sudo bash -s -- --pipower5
 ```
 
+To install without the web dashboard (pm_dashboard is not installed), append `--no-dashboard`:
+
+```bash
+curl -sSL "https://raw.githubusercontent.com/sunfounder/pironman5/v1/install.sh" | sudo bash -s -- --no-dashboard
+```
+
+The monitoring, OLED, fan and PiPower 5 functions keep working; the service logs
+`PM Dashboard not found skipping` and there is no web page on port 34001.
+
 > **For users in mainland China (Gitee mirror):** append `--cn` to download the installer and all resources from Gitee instead of GitHub:
 >
 > ```bash
