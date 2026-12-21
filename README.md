@@ -35,6 +35,18 @@ To install PiPower5 as a plugin alongside Pironman 5, append `--pipower5`:
 curl -sSL "https://raw.githubusercontent.com/sunfounder/pironman5/v1/install.sh" | sudo bash -s -- --pipower5
 ```
 
+To install without the web dashboard (pm_dashboard is not installed), append `--no-dashboard`:
+
+```bash
+curl -sSL "https://raw.githubusercontent.com/sunfounder/pironman5/v1/install.sh" | sudo bash -s -- --no-dashboard
+```
+
+The monitoring, OLED, fan and PiPower 5 functions keep working; the service logs
+`PM Dashboard not found skipping` and there is no web page on port 34001.
+The choice is remembered in `/opt/<app>/.no_dashboard` and later installs and
+`pironman5 update` skip the dashboard too; delete that file to install it again.
+(`pironman5 -rd` also writes the marker when it removes the dashboard.)
+
 > **For users in mainland China (Gitee mirror):** append `--cn` to download the installer and all resources from Gitee instead of GitHub:
 >
 > ```bash
@@ -183,3 +195,19 @@ website:
 
 E-mail:
     service@sunfounder.com
+
+## Install fixes (ultra test branch)
+
+- The PiPower 5 driver is now installed from the prebuilt module and overlay for
+  the running kernel (pipower5 release assets, `scripts/install_pipower5_driver.sh`)
+  when one exists; only otherwise does it build from source. This also covers
+  Raspberry Pi OS Bookworm 32-bit on a Pi 5, where the 64-bit kernel headers
+  cannot be installed (`linux-headers-...:arm64` needs `gcc-12:arm64` on an armhf
+  userland). The source fallback adds the arm64 architecture, runs `apt-get update`
+  and retries the header install.
+- Newer sudo (1.9.17p2-6 and later) no longer keeps `/usr/local/bin` in
+  `secure_path`, so `sudo pironman5` / `sudo pipower5` returned command not found.
+  The installer now also links both CLIs into `/usr/bin`, the CLI calls sudo with
+  its absolute path, and uninstall removes both symlinks.
+- `--pm-auto-branch <branch>` overrides the pm_auto branch (default `v2`), for
+  testing a fix branch without merging it.

@@ -4,6 +4,10 @@ set -e
 # Load I2C kernel module (needed for OLED)
 modprobe i2c-dev 2>/dev/null || true
 
+# Home Assistant add-ons run without the host PID namespace, so these nsenter
+# wrappers only work on Umbrel. In Home Assistant (SUPERVISOR_TOKEN is set)
+# sf_rpi_status.ha_api handles shutdown/reboot through the Supervisor API.
+if [ -z "$SUPERVISOR_TOKEN" ]; then
 # Shutdown wrappers: use nsenter + force flags to bypass systemd chroot guard
 # systemctl and shutdown are symlinks to systemctl which refuses to run in
 # a container context. -f flag forces the raw kernel syscall.
@@ -49,6 +53,7 @@ case "$*" in
 esac
 SUDO
 chmod +x /usr/local/bin/sudo
+fi
 
 CONFIG_PATH="${CONFIG_PATH:-/data/config.json}"
 mkdir -p "$(dirname "$CONFIG_PATH")"
