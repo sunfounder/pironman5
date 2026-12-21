@@ -61,6 +61,7 @@ IS_PLAIN_TEXT=false
 ARG_VARIANT=""
 INSTALL_PLUGIN=""
 NO_AUTOLOGIN=false
+NO_DASHBOARD=false
 SKIP_HISTORY_MIGRATION=false
 PIPOWER5_BRANCH_ARG=""
 PM_AUTO_BRANCH_ARG=""
@@ -72,6 +73,7 @@ while [ $# -gt 0 ]; do
         --container) IS_CONTAINER=true; IS_PLAIN_TEXT=true ;;
         --plain-text) IS_PLAIN_TEXT=true ;;
         --no-autologin) NO_AUTOLOGIN=true ;;
+        --no-dashboard) NO_DASHBOARD=true ;;
         --skip-history-migration) SKIP_HISTORY_MIGRATION=true ;;
         --cn) USE_CN_MIRROR=true ;;
         --variant=*) ARG_VARIANT="${1#*=}" ;;
@@ -284,11 +286,17 @@ _fetch_comp_version() {
     echo "$_raw" | awk '/__version__/ { gsub(/[^0-9.]/, ""); print }'
 }
 PM_AUTO_VER=$(_fetch_comp_version "pm_auto" "$PM_AUTO_BRANCH")
-DASHBOARD_VER=$(_fetch_comp_version "pm_dashboard" "$DASHBOARD_BRANCH")
+if [ "$NO_DASHBOARD" = true ]; then
+    echo "  pm_dashboard     skipped (--no-dashboard)"
+else
+    DASHBOARD_VER=$(_fetch_comp_version "pm_dashboard" "$DASHBOARD_BRANCH")
+fi
 SF_RPI_STATUS_VER=$(_fetch_comp_version "sf_rpi_status" "$SF_RPI_STATUS_BRANCH")
 
 echo "  pm_auto          ${PM_AUTO_BRANCH}  (v${PM_AUTO_VER})"
-echo "  pm_dashboard     ${DASHBOARD_BRANCH}  (v${DASHBOARD_VER})"
+if [ "$NO_DASHBOARD" = false ]; then
+    echo "  pm_dashboard     ${DASHBOARD_BRANCH}  (v${DASHBOARD_VER})"
+fi
 echo "  sf_rpi_status    ${SF_RPI_STATUS_BRANCH}  (v${SF_RPI_STATUS_VER})"
 if [ "$INSTALL_PIPOWER5" = true ]; then
     _pipower5_display_branch="${PIPOWER5_BRANCH:-${PIPOWER5_BRANCH_ARG:-v2}}"
@@ -549,7 +557,9 @@ TITLE "Install Python packages from source"
 RUN "${VENV_PIP} install ./ " "Install ${APP_NAME}"
 RUN "${VENV_PIP} install git+${GIT_REPO}pm_auto.git@${PM_AUTO_BRANCH}" "Install pm_auto"
 RUN "${VENV_PIP} install git+${GIT_REPO}sf_rpi_status.git@${SF_RPI_STATUS_BRANCH}" "Install sf_rpi_status"
-RUN "${VENV_PIP} install git+${GIT_REPO}pm_dashboard.git@${DASHBOARD_BRANCH}" "Install pm_dashboard"
+if [ "$NO_DASHBOARD" = false ]; then
+    RUN "${VENV_PIP} install git+${GIT_REPO}pm_dashboard.git@${DASHBOARD_BRANCH}" "Install pm_dashboard"
+fi
 
 # --- Install PiPower5 ---
 if [ "$INSTALL_PIPOWER5" = true ]; then
@@ -730,7 +740,7 @@ fi
 # ============================================================
 # Pro Max: Auto-launch browser
 # ============================================================
-if [ "$IS_CONTAINER" = false ] && [ "$variant" = "pro_max" ]; then
+if [ "$IS_CONTAINER" = false ] && [ "$variant" = "pro_max" ] && [ "$NO_DASHBOARD" = false ]; then
     echo ""
     read -p "Auto-launch dashboard on 4.3\" screen at startup? [Y/n]: " install_browser < /dev/tty
     if [[ "$install_browser" =~ ^[Yy]?$ ]]; then
