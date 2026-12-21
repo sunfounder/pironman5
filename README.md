@@ -43,6 +43,9 @@ curl -sSL "https://raw.githubusercontent.com/sunfounder/pironman5/v1/install.sh"
 
 The monitoring, OLED, fan and PiPower 5 functions keep working; the service logs
 `PM Dashboard not found skipping` and there is no web page on port 34001.
+The choice is remembered in `/opt/<app>/.no_dashboard` and later installs and
+`pironman5 update` skip the dashboard too; delete that file to install it again.
+(`pironman5 -rd` also writes the marker when it removes the dashboard.)
 
 > **For users in mainland China (Gitee mirror):** append `--cn` to download the installer and all resources from Gitee instead of GitHub:
 >
