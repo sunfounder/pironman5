@@ -508,7 +508,7 @@ if [ "$IS_CONTAINER" = false ]; then
     RUN "usermod -aG ${APP_USER} ${USERNAME}" "Add ${USERNAME} to ${APP_NAME} group"
 
     TITLE "Setup sudo permissions"
-    RUN "echo '${APP_USER} ALL=(ALL) NOPASSWD: /usr/sbin/shutdown, /usr/sbin/reboot, /usr/sbin/poweroff, /usr/sbin/halt, /usr/bin/systemctl, /usr/bin/lsblk' | tee /etc/sudoers.d/${APP_USER} > /dev/null" "Create sudoers file"
+    RUN "echo '${APP_USER} ALL=(ALL) NOPASSWD: /usr/sbin/shutdown, /usr/sbin/reboot, /usr/sbin/poweroff, /usr/sbin/halt, /usr/bin/systemctl, /usr/bin/lsblk, /usr/bin/pipower5, /usr/local/bin/pipower5, /opt/${APP_NAME}/venv/bin/pipower5' | tee /etc/sudoers.d/${APP_USER} > /dev/null" "Create sudoers file"
     RUN "chmod 0440 /etc/sudoers.d/${APP_USER}" "Set sudoers permissions"
 
     if [ -n "$GROUP_LIST" ]; then
