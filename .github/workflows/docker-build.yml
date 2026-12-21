@@ -2,10 +2,10 @@ name: Build and Publish Docker Images
 
 on:
   push:
-    branches: [main, 1.3.x, ultra]
+    branches: [v1]
     tags: ['[0-9]*.[0-9]*.[0-9]*']
   pull_request:
-    branches: [main, 1.3.x]
+    branches: [v1]
   workflow_dispatch:
 
 env:
@@ -34,8 +34,6 @@ jobs:
           - variant: ultra
             pipower5: "false"
             suffix: ""
-            pipower5_branch: feat/firmware-update
-            pm_auto_branch: fix/rgb-led-start-retry
 
     steps:
       - name: Checkout pironman5
@@ -74,9 +72,6 @@ jobs:
 
       - name: Build and push
         uses: docker/build-push-action@v6
-        # The ultra branch only builds the ultra image; main / 1.3.x build the
-        # other variants. Tags still come from the same workflow.
-        if: ${{ (github.ref == 'refs/heads/ultra' && matrix.variant == 'ultra') || (github.ref != 'refs/heads/ultra' && matrix.variant != 'ultra') }}
         with:
           context: pironman5
           file: pironman5/Dockerfile
@@ -87,7 +82,5 @@ jobs:
           build-args: |
             VARIANT=${{ matrix.variant }}
             PIPOWER5=${{ matrix.pipower5 }}
-            PIPOWER5_BRANCH=${{ matrix.pipower5_branch }}
-            PM_AUTO_BRANCH=${{ matrix.pm_auto_branch }}
           cache-from: type=gha
           cache-to: type=gha,mode=max

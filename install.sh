@@ -130,7 +130,7 @@ PRODUCTS=(
     "Pironman 5 Max|max|v1"
     "Pironman 5 Pro Max|pro_max|v1"
     "Pironman 5 Mini|mini|v1"
-    "Pironman 5 Ultra|ultra|ultra"
+    "Pironman 5 Ultra|ultra|v1"
 )
 
 # Installed by the PiPower 5 installer (--variant pipower5); not shown in the menu
