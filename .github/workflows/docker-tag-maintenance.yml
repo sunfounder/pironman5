@@ -1,0 +1,26 @@
+name: Docker Hub Tag Maintenance
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Docker Hub tag to delete from sunfounder/pironman5"
+        required: true
+        type: string
+
+jobs:
+  delete-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete Docker Hub tag
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TOKEN=$(curl -fsS -X POST https://hub.docker.com/v2/users/login -H 'Content-Type: application/json' -d "{\"username\":\"$DOCKERHUB_USERNAME\",\"password\":\"$DOCKERHUB_TOKEN\"}" | jq -r .token)
+          STATUS=$(curl -sS -o /tmp/delete-response.txt -w '%{http_code}' -X DELETE -H "Authorization: Bearer $TOKEN" "https://hub.docker.com/v2/repositories/sunfounder/pironman5/tags/${TAG}/")
+          echo "HTTP $STATUS"
+          if [ "$STATUS" != "200" ] && [ "$STATUS" != "204" ]; then cat /tmp/delete-response.txt; exit 1; fi
+          echo "Deleted tag: $TAG"
