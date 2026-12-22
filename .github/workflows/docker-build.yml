@@ -65,6 +65,9 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.IMAGE_NAME }}
+          # Only our raw latest rule below may add latest; without this, metadata-action
+          # auto-adds latest to every variant on a release tag and the last job wins.
+          flavor: latest=false
           tags: |
             type=raw,value=${{ matrix.variant }}${{ matrix.suffix }}
             type=ref,event=tag,prefix=${{ matrix.variant }}${{ matrix.suffix }}-
