@@ -61,6 +61,7 @@ class Pironman5:
         self.config = build_effective_config(raw_config)
         with open(self.config_path, 'w') as f:
             json.dump(self.config, f, indent=4)
+        self._config_mtime = self._get_config_mtime()
 
         # Set debug level
         # -----------------------------------------
@@ -168,8 +169,37 @@ class Pironman5:
             self.log.debug(f"Config updated: {list(patch.keys())}")
             with open(self.config_path, 'w') as f:
                 json.dump(self.config, f, indent=4)
+            self._config_mtime = self._get_config_mtime()
 
         return self.config
+
+    def _get_config_mtime(self):
+        try:
+            return os.stat(self.config_path).st_mtime_ns
+        except OSError:
+            return None
+
+    @log_error
+    def reload_config_if_changed(self):
+        """Apply config.json edits made outside this process (e.g. the CLI) without a restart."""
+        mtime = self._get_config_mtime()
+        if mtime is None or mtime == self._config_mtime:
+            return
+        self._config_mtime = mtime
+        try:
+            with open(self.config_path, 'r') as f:
+                raw_config = json.load(f)
+        except (OSError, ValueError) as e:
+            self.log.warning(f'Config file changed but cannot be read: {e}')
+            return
+        new_system = build_effective_config(raw_config).get('system', {})
+        system = self.config.setdefault('system', {})
+        changed = {k: v for k, v in new_system.items() if system.get(k) != v}
+        if not changed:
+            return
+        self.log.info(f'Config file changed, applying: {list(changed.keys())}')
+        system.update(changed)
+        self.update_config({'system': changed})
 
     @log_error
     def start(self):
@@ -181,6 +211,7 @@ class Pironman5:
             self.pm_dashboard.start()
         while True:
             time.sleep(1)
+            self.reload_config_if_changed()
 
     @log_error
     def stop(self):
