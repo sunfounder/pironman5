@@ -69,6 +69,7 @@ jobs:
             type=raw,value=${{ matrix.variant }}${{ matrix.suffix }}
             type=ref,event=tag,prefix=${{ matrix.variant }}${{ matrix.suffix }}-
             ${{ matrix.variant == 'ultra' && format('type=raw,value={0}', steps.appver.outputs.version) || '' }}
+            ${{ matrix.variant == 'ultra' && github.ref == 'refs/heads/v1' && github.event_name != 'pull_request' && 'type=raw,value=latest' || '' }}
 
       - name: Build and push
         uses: docker/build-push-action@v6
