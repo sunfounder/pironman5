@@ -65,14 +65,14 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.IMAGE_NAME }}
-          # Only our raw latest rule below may add latest; without this, metadata-action
-          # auto-adds latest to every variant on a release tag and the last job wins.
+          # This repo is shared by all Pironman 5 products: no variant may own the
+          # 'latest' tag. Disable metadata-action's automatic latest so only the
+          # per-variant tags below are produced.
           flavor: latest=false
           tags: |
             type=raw,value=${{ matrix.variant }}${{ matrix.suffix }}
             type=ref,event=tag,prefix=${{ matrix.variant }}${{ matrix.suffix }}-
             ${{ matrix.variant == 'ultra' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && format('type=raw,value={0}', steps.appver.outputs.version) || '' }}
-            ${{ matrix.variant == 'ultra' && github.ref == 'refs/heads/v1' && github.event_name != 'pull_request' && 'type=raw,value=latest' || '' }}
 
       - name: Build and push
         uses: docker/build-push-action@v6
