@@ -31,12 +31,23 @@ No single variant may own `latest` or a bare version tag (the old `latest` tag w
 - **PiPower 5**: the PiPower 5 installer lives in the **pipower5 repo** (`pipower5/install.sh`)
   and forwards `--variant pipower5` to this installer (plus --pironman5-branch/--pipower5-branch).
   Command: `curl -sSL https://raw.githubusercontent.com/sunfounder/pipower5/v2/install.sh | sudo bash`
-  (as of 2026-12-22 this wrapper is still PR sunfounder/pipower5#20, branch `feat/persona-install`).
+  (wrapper merged to pipower5 v2 via PR #20, 44e5f78).
   Do NOT tell a PiPower 5 tester `--variant ultra` or `--pipower5`; `--pipower5` is only the
   plugin path on a Pironman 5 device.
 - The CLI is the `pipower5` command (`pipower5 -sp 30`, `pipower5 -c`, `pipower5 --buzz-on` …);
   pironman5 CLI also imports the same option surface (`pironman5 -sp` …).
 - Defaults: pipower5 branch `v2`, pm_auto branch `v2`, pironman5 branch `v1` (for all variants).
+
+## PiPower 5 persona — one codebase, PiPower 5 branding
+
+There is only ONE software stack (this repo). PiPower 5 is the hidden `pipower5` variant of it
+(`--variant pipower5`), not a fork — keep it that way to simplify development and maintenance.
+PiPower 5 users should see PiPower 5, as little Pironman 5 as possible: install via the
+pipower5 repo's `install.sh` wrapper → `--variant pipower5` → `APP_NAME=pipower5`,
+`/opt/pipower5`, `pipower5.service`, `pipower5` command, PiPower 5 dashboard.
+Persona uses `SF_APP_NAME` / `SF_APP_HOME` (`pironman5/_constants.py`);
+`pipower5.cli_ext._pm_config_path()` resolves /opt/pipower5/config.json (standalone) vs
+/opt/pironman5/config.json (plugin).
 
 ## Config sync contract (`/opt/pironman5/config.json`)
 
