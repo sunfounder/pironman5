@@ -3,7 +3,7 @@ name: Build and Publish Docker Images
 on:
   push:
     branches: [v1]
-    tags: ['[0-9]*.[0-9]*.[0-9]*']
+    tags: ['[0-9]*.[0-9]*.[0-9]*', 'v[0-9]*.[0-9]*.[0-9]*']
   pull_request:
     branches: [v1]
   workflow_dispatch:
@@ -68,7 +68,7 @@ jobs:
           tags: |
             type=raw,value=${{ matrix.variant }}${{ matrix.suffix }}
             type=ref,event=tag,prefix=${{ matrix.variant }}${{ matrix.suffix }}-
-            ${{ matrix.variant == 'ultra' && format('type=raw,value={0}', steps.appver.outputs.version) || '' }}
+            ${{ matrix.variant == 'ultra' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/') && format('type=raw,value={0}', steps.appver.outputs.version) || '' }}
             ${{ matrix.variant == 'ultra' && github.ref == 'refs/heads/v1' && github.event_name != 'pull_request' && 'type=raw,value=latest' || '' }}
 
       - name: Build and push
