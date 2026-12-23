@@ -4,6 +4,25 @@ set -e
 # Load I2C kernel module (needed for OLED)
 modprobe i2c-dev 2>/dev/null || true
 
+# Umbrel: the PiPower 5 kernel driver lives on the host. The compose file gives
+# this container a writable mount of umbrelOS's custom-hooks directory; install
+# the pre-start hook plus the matching prebuilt module, then load the driver
+# now through the host namespace (nsenter) so the app works without a reboot.
+if [ -n "${UMBREL_HOOK_DIR:-}" ] && [ -d "$UMBREL_HOOK_DIR" ] && [ -f /root/pironman5/scripts/umbrel-pipower5-pre-start ]; then
+    mkdir -p "$UMBREL_HOOK_DIR/pipower5"
+    cp /root/pironman5/scripts/umbrel-pipower5-pre-start "$UMBREL_HOOK_DIR/pre-start"
+    chmod 755 "$UMBREL_HOOK_DIR/pre-start"
+    KVER=$(uname -r)
+    KO="$UMBREL_HOOK_DIR/pipower5/pipower5-$KVER-arm64.ko"
+    if [ ! -s "$KO" ]; then
+        URL="https://github.com/sunfounder/pipower5/releases/download/${PIPOWER5_DRIVER_RELEASE:-v2.1.7}/$(printf 'pipower5-%s-arm64.ko' "$KVER" | sed 's/+/%2B/g')"
+        curl -fsSL --retry 3 -o "$KO.tmp" "$URL" && mv "$KO.tmp" "$KO" || rm -f "$KO.tmp"
+    fi
+    if [ -s "$KO" ] && [ ! -d /sys/class/pipower5/pipower5 ]; then
+        nsenter -t 1 -a -- /bin/bash /home/umbrel/umbrel/custom-hooks/pre-start || true
+    fi
+fi
+
 # Home Assistant add-ons run without the host PID namespace, so these nsenter
 # wrappers only work on Umbrel. In Home Assistant (SUPERVISOR_TOKEN is set)
 # sf_rpi_status.ha_api handles shutdown/reboot through the Supervisor API.
