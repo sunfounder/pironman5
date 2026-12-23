@@ -1,0 +1,21 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SunFounder PiPower 5",
+        "description": "Connect to the local PiPower 5 REST API.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to the PiPower 5 API.",
+      "wrong_device": "This API is a Pironman 5 device, not a standalone PiPower 5. Add the SunFounder Pironman 5 integration instead."
+    },
+    "abort": {
+      "already_configured": "This PiPower 5 device is already configured."
+    }
+  }
+}
