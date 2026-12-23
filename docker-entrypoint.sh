@@ -65,7 +65,9 @@ chmod +x /usr/local/bin/systemctl
 cat > /usr/local/bin/sudo << 'SUDO'
 #!/bin/bash
 case "$*" in
-    *systemctl*poweroff*|*poweroff*|*shutdown*|*reboot*|*halt*)
+    *systemctl*reboot*|*reboot*)
+        exec nsenter -t 1 -a -- /sbin/reboot -f ;;
+    *systemctl*poweroff*|*poweroff*|*shutdown*|*halt*)
         exec nsenter -t 1 -a -- /sbin/poweroff -f ;;
     *)
         exec /usr/bin/sudo "$@" ;;
