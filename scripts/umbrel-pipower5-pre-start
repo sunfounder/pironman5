@@ -1,0 +1,37 @@
+#!/bin/bash
+# Pironman 5 Ultra - PiPower5 kernel driver loader for umbrelOS (installed as
+# /home/umbrel/umbrel/custom-hooks/pre-start on the Umbrel host).
+#
+# umbrelOS keeps only /data (incl. /home/umbrel) across reboots; the root
+# filesystem is an ephemeral overlay. umbrelOS calls this hook as root before
+# umbreld starts (official pre-start hook, umbrelOS 1.7.2+), so the driver is
+# reinstalled and bound on every boot.
+
+KVER=$(uname -r)
+BASE=/home/umbrel/umbrel
+DIR=$BASE/custom-hooks/pipower5
+KO="$DIR/pipower5-$KVER-arm64.ko"
+LOG="$BASE/custom-hooks/pipower5.log"
+
+exec >>"$LOG" 2>&1
+echo "$(date -Is) pipower5 pre-start: kernel $KVER"
+
+if [ ! -f "$KO" ]; then
+    echo "  missing prebuilt module for $KVER in $DIR"
+    exit 0
+fi
+
+if [ -d /sys/class/pipower5/pipower5 ]; then
+    echo "  pipower5 already loaded"
+    exit 0
+fi
+
+install -D -m 644 "$KO" "/lib/modules/$KVER/kernel/drivers/misc/pipower5.ko" || exit 0
+depmod -a "$KVER" || true
+modprobe pipower5 || echo "  modprobe failed"
+
+# The driver does not need the device-tree overlay: create the i2c client
+# (address 0x5c on i2c-1) through the standard sysfs new_device interface.
+echo "pipower5 0x5c" > /sys/bus/i2c/devices/i2c-1/new_device || echo "  new_device failed"
+
+echo "  loaded: $(ls /sys/class/pipower5 2>/dev/null | tr '\n' ' ') / i2c: $(ls /sys/bus/i2c/devices | grep 5c | tr '\n' ' ')"
