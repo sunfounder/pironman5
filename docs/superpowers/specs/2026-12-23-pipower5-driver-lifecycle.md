@@ -6,7 +6,7 @@ Status: doctor fix in pipower5 #26; kernel postinst hook in this PR (not merged)
 ## Facts (current code)
 
 - `scripts/install_pipower5_driver.sh` installs a **prebuilt** `pipower5-<uname -r>-arm64.ko` from the
-  pipower5 GitHub release (default tag `v2.1.6-pre3`) to
+  pipower5 GitHub release (default tag `v2.1.7`) to
   `/lib/modules/<kver>/kernel/drivers/misc/pipower5.ko`; it also installs the dtbo and
   `/etc/modules-load.d/pipower5.conf`. Prebuilt install does **not** register DKMS.
   When no prebuilt asset exists it falls back to a source build + DKMS.

@@ -9,7 +9,7 @@ set -u
 
 SRC="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
 KERNEL="$(uname -r)"
-RELEASE_TAG="${PIPOWER5_PREBUILT_TAG:-v2.1.6-pre3}"
+RELEASE_TAG="${PIPOWER5_PREBUILT_TAG:-v2.1.7}"
 RELEASE_BASE="${PIPOWER5_PREBUILT_BASE:-https://github.com/sunfounder/pipower5/releases/download/${RELEASE_TAG}}"
 
 urlencode_plus() {
