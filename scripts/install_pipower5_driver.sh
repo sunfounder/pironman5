@@ -45,6 +45,18 @@ install_from_source() {
     make clean && make module && make dkms_install && make dtbo && make install-overlay && modprobe pipower5 || true
 }
 
+install_kernel_hook() {
+    local hook_src
+    hook_src="$(cd "$(dirname "$0")" && pwd)/sunfounder-pipower5-kernel-postinst"
+    if [ -f "$hook_src" ]; then
+        install -D -m 755 "$hook_src" /etc/kernel/postinst.d/sunfounder-pipower5 || true
+    fi
+    # remember the release tag so the hook fetches the matching prebuilt module later
+    mkdir -p /etc/sunfounder 2>/dev/null || true
+    printf 'TAG="%s"\n' "${RELEASE_TAG}" > /etc/sunfounder/pipower5-driver-release 2>/dev/null || true
+}
+
+install_kernel_hook
 if install_prebuilt; then
     exit 0
 fi

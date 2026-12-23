@@ -1,0 +1,46 @@
+#!/bin/bash
+# SunFounder: keep the PiPower 5 kernel module available after a kernel update.
+# Installed to /etc/kernel/postinst.d/sunfounder-pipower5 by the pironman5 installer.
+# The prebuilt module is tied to one kernel version (vermagic), so a new kernel
+# needs a freshly fetched prebuilt module (or DKMS-managed installs rebuild themselves).
+# $1 = new kernel version
+
+set -u
+
+KVER="${1:-}"
+[ -n "$KVER" ] || exit 0
+[ -d "/lib/modules/$KVER" ] || exit 0
+
+LOG=/var/log/sunfounder-pipower5-kernel.log
+log() { echo "$(date -Is) $*" >> "$LOG"; }
+
+# Module already present for this kernel (prebuilt or DKMS output) -> nothing to do.
+for p in "/lib/modules/$KVER/kernel/drivers/misc/pipower5.ko" \
+         "/lib/modules/$KVER/extra/pipower5.ko" \
+         "/lib/modules/$KVER/updates/pipower5.ko" \
+         "/lib/modules/$KVER/updates/dkms/pipower5.ko"; do
+    [ -e "$p" ] && exit 0
+done
+
+# DKMS-managed install for this kernel handles its own rebuild.
+if command -v dkms >/dev/null 2>&1 && dkms status pipower5 2>/dev/null | grep -q "$KVER"; then
+    exit 0
+fi
+
+TAG="${PIPOWER5_PREBUILT_TAG:-v2.1.6-pre3}"
+[ -f /etc/sunfounder/pipower5-driver-release ] && . /etc/sunfounder/pipower5-driver-release
+BASE="${PIPOWER5_PREBUILT_BASE:-https://github.com/sunfounder/pipower5/releases/download/$TAG}"
+NAME="pipower5-${KVER}-arm64.ko"
+URL="$BASE/$(printf '%s' "$NAME" | sed 's/+/%2B/g')"
+TMP="$(mktemp /tmp/pipower5-XXXXXX.ko)"
+
+if curl -fsSL --retry 2 "$URL" -o "$TMP"; then
+    install -D -m 644 "$TMP" "/lib/modules/$KVER/kernel/drivers/misc/pipower5.ko"
+    rm -f "$TMP"
+    depmod -a "$KVER" || true
+    log "installed prebuilt pipower5.ko for $KVER"
+else
+    rm -f "$TMP"
+    log "no prebuilt pipower5.ko for $KVER at $URL; module not installed for this kernel"
+fi
+exit 0
